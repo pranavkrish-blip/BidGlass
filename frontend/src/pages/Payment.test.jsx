@@ -75,7 +75,7 @@ describe('Payment page (WP-05)', () => {
 
     expect(await screen.findByText('Vintage Seiko Watch')).toBeInTheDocument();
     expect(screen.getByText('BG-PAY-42-ABCD1234')).toBeInTheDocument();
-    expect(screen.getByAltText('GPay demo UPI QR code')).toBeInTheDocument();
+    expect(screen.getByAltText('Simulated GPay demo UPI QR code')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toHaveTextContent('04:00');
 
     const button = screen.getByRole('button', { name: "I've Paid" });

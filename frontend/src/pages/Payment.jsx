@@ -166,8 +166,8 @@ export default function Payment() {
           >
             {!qrFailed ? (
               <img
-                src="/gpay-demo-qr.jpg"
-                alt="GPay demo UPI QR code"
+                src="/gpay-demo-qr.svg"
+                alt="Simulated GPay demo UPI QR code"
                 onError={() => setQrFailed(true)}
                 style={{
                   width: '100%',
@@ -186,14 +186,14 @@ export default function Payment() {
                   background: 'rgba(255,255,255,0.6)',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: 'var(--text-lg)' }}>GPay UPI Demo</div>
+                <div style={{ fontWeight: 700, fontSize: 'var(--text-lg)' }}>Simulated GPay / UPI Demo</div>
                 <p style={{ color: 'var(--text-dim)', fontSize: 'var(--text-sm)', marginTop: 8 }}>
-                  Demo QR placeholder for {formatMoney(session.amount)}
+                  Simulated demo checkout for {formatMoney(session.amount)}
                 </p>
               </div>
             )}
             <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)', marginTop: 10 }}>
-              Demo GPay QR preview (prototype only — no real payment is processed).
+              Simulated GPay / UPI demo preview — not bank-verified; no real payment is processed.
             </p>
           </div>
 
