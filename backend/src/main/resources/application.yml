@@ -1,0 +1,80 @@
+# BidGlass — application configuration
+spring:
+  profiles:
+    default: dev
+  application:
+    name: bidglass
+
+  # Database (H2 file mode by default; override with env vars for PostgreSQL)
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/bidglass}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  # H2 console for development
+  h2:
+    console:
+      enabled: false
+      path: /h2-console
+
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 1
+    locations: classpath:db/migration
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:disabled-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:disabled-google-client-secret}
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: http://localhost:8080/login/oauth2/code/google
+
+  # File upload limits (for CSV)
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-message: never
+
+# --- App-specific ---
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-ms: 86400000  # 24 hours
+    cookie-name: bg_session
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+  admin:
+    emails: ${ADMIN_EMAILS:}
+  cors:
+    origins: ${APP_CORS_ORIGINS:}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  demo-mode: ${DEMO_MODE:false}
+
+# Logging
+logging:
+  level:
+    com.bidglass: DEBUG
+    org.springframework.security: INFO
+
