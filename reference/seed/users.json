@@ -1,0 +1,41 @@
+{
+  "_warning": "DEV ONLY - these credentials are for local development. Never use in production.",
+  "users": [
+    {
+      "name": "BidGlass Admin",
+      "email": "admin@bidglass.local",
+      "password": "Admin@12345",
+      "role": "ADMIN"
+    },
+    {
+      "name": "Aarav Sharma",
+      "email": "aarav.sharma@bidglass.local",
+      "password": "User@12345",
+      "role": "USER"
+    },
+    {
+      "name": "Priya Deshmukh",
+      "email": "priya.deshmukh@bidglass.local",
+      "password": "User@12345",
+      "role": "USER"
+    },
+    {
+      "name": "Rohan Mehta",
+      "email": "rohan.mehta@bidglass.local",
+      "password": "User@12345",
+      "role": "USER"
+    },
+    {
+      "name": "Ananya Iyer",
+      "email": "ananya.iyer@bidglass.local",
+      "password": "User@12345",
+      "role": "USER"
+    },
+    {
+      "name": "Vikram Patil",
+      "email": "vikram.patil@bidglass.local",
+      "password": "User@12345",
+      "role": "USER"
+    }
+  ]
+}

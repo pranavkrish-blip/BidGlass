@@ -1,0 +1,66 @@
+{
+  "experiment": "collections",
+  "capturedAtUtc": "2026-11-28T16:08:07.1066416Z",
+  "javaVersion": "17.0.21.1",
+  "operatingSystem": "Microsoft Windows 10.0.26300",
+  "parameters": "/api/admin/lab/collections?n=20000",
+  "result": {
+    "experiment": "collections",
+    "n": 20000,
+    "runs": 5,
+    "rows": [
+      {
+        "variant": "ArrayList (insert + get + iterate)",
+        "meanMs": 0.387,
+        "stdDevMs": 0.045,
+        "minMs": 0.352,
+        "maxMs": 0.473,
+        "extra": "size=20000, sum=213983000"
+      },
+      {
+        "variant": "LinkedList (insert + get + iterate)",
+        "meanMs": 29.247,
+        "stdDevMs": 1.727,
+        "minMs": 27.896,
+        "maxMs": 32.659,
+        "extra": "size=20000, sum=213983000"
+      },
+      {
+        "variant": "HashSet (insert + contains)",
+        "meanMs": 1.062,
+        "stdDevMs": 0.491,
+        "minMs": 0.72,
+        "maxMs": 2.034,
+        "extra": "hits=6667"
+      },
+      {
+        "variant": "TreeSet (sorted insert + contains)",
+        "meanMs": 4.371,
+        "stdDevMs": 0.338,
+        "minMs": 4.12,
+        "maxMs": 5.037,
+        "extra": "hits=6667"
+      },
+      {
+        "variant": "HashMap (put + lookup)",
+        "meanMs": 0.873,
+        "stdDevMs": 0.472,
+        "minMs": 0.515,
+        "maxMs": 1.776,
+        "extra": "sum=199980000"
+      },
+      {
+        "variant": "TreeMap (put + floorEntry/lastEntry)",
+        "meanMs": 6.267,
+        "stdDevMs": 2.201,
+        "minMs": 4.488,
+        "maxMs": 10.383,
+        "extra": "last=19999, sum=199980000"
+      }
+    ],
+    "jvm": {
+      "version": "17.0.21.1",
+      "heapMaxMb": 6072
+    }
+  }
+}

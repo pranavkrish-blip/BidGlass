@@ -1,0 +1,35 @@
+# Environment files (keep examples)
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+backend/target/
+backend/data/
+*.class
+*.jar
+*.war
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+/secrets/
+/.env.docker
+!.env.docker.example

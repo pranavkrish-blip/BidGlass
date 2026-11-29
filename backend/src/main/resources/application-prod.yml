@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    secure-cookie: ${JWT_COOKIE_SECURE:true}
+  admin:
+    emails: ${ADMIN_EMAILS}
+  cors:
+    origins: ${APP_CORS_ORIGINS}
+  demo-mode: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

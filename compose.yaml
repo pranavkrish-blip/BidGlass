@@ -1,0 +1,48 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: bidglass-backend:local
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      SPRING_PROFILES_ACTIVE: dev,docker
+      DB_URL: jdbc:h2:file:/app/data/bidglass
+      DB_USER: sa
+      DB_PASSWORD: ""
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./backend/data:/app/data
+    secrets:
+      - google_client_id
+      - google_client_secret
+      - jwt_secret
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: bidglass-frontend:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+secrets:
+  google_client_id:
+    file: ./secrets/google_client_id.txt
+  google_client_secret:
+    file: ./secrets/google_client_secret.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
