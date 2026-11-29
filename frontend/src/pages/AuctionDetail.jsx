@@ -27,6 +27,7 @@ export default function AuctionDetail() {
   const [viewerCount, setViewerCount] = useState(0);
   const [related, setRelated] = useState([]);
   const [winMoment, setWinMoment] = useState(false);
+  const [paymentSession, setPaymentSession] = useState(null);
 
   const loadAll = useCallback(async () => {
     try {
@@ -66,6 +67,18 @@ export default function AuctionDetail() {
       if (!user || user.role !== 'USER') setWatching(false);
     }
   }, [auction?.id, user]);
+
+  useEffect(() => {
+    if (!auction || auction.status !== 'ENDED' || user?.role !== 'USER' || Number(auction.winnerId) !== Number(user.id)) {
+      setPaymentSession(null);
+      return;
+    }
+    let active = true;
+    api.get(`/api/auctions/${id}/payment`)
+      .then((session) => { if (active) setPaymentSession(session); })
+      .catch(() => { if (active) setPaymentSession(null); });
+    return () => { active = false; };
+  }, [id, auction?.status, auction?.winnerId, user?.id, user?.role]);
 
   useEffect(() => {
     if (!auction) return;
@@ -298,6 +311,7 @@ export default function AuctionDetail() {
           onToggleRemind={toggleRemind}
           onPlaceBid={handlePlaceBid}
           onAutoBidUpdated={loadAll}
+          paymentSession={paymentSession}
         />
       </div>
       {winMoment && (

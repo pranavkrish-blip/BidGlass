@@ -19,6 +19,7 @@ export default function BidPanel({
   onToggleRemind,
   onPlaceBid,
   onAutoBidUpdated,
+  paymentSession = null,
 }) {
   const { addToast } = useToast();
   const [amount, setAmount] = useState('');
@@ -187,10 +188,39 @@ export default function BidPanel({
       )}
 
       {auction.status === 'ENDED' && (
-        <div style={{ marginTop: 16, fontSize: 'var(--text-sm)', color: 'var(--text-dim)' }}>
-          {auction.winnerName
-            ? `Won by ${auction.winnerName} for ${formatMoney(auction.currentPrice)}.`
-            : 'Auction ended with no bids.'}
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-dim)' }}>
+            {auction.winnerName
+              ? `Won by ${auction.winnerName} for ${formatMoney(auction.currentPrice)}.`
+              : 'Auction ended with no bids.'}
+          </div>
+          {user?.role === 'USER' && auction.winnerId != null && Number(auction.winnerId) === Number(user.id) && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {paymentSession?.status === 'PAID' ? (
+                <>
+                  <div className="bid-state-banner bid-state-banner--winning">
+                    Payment confirmed · {paymentSession.reference}
+                  </div>
+                  <Link to={`/auctions/${auction.id}/payment`} className="btn btn--secondary" style={{ width: '100%' }}>
+                    View payment receipt
+                  </Link>
+                </>
+              ) : paymentSession?.status === 'EXPIRED' ? (
+                <>
+                  <div className="bid-state-banner bid-state-banner--outbid">
+                    <span>Payment window expired.</span>
+                  </div>
+                  <Link to={`/auctions/${auction.id}/payment`} className="btn btn--secondary" style={{ width: '100%' }}>
+                    View payment status
+                  </Link>
+                </>
+              ) : (
+                <Link to={`/auctions/${auction.id}/payment`} className="btn btn--accent" style={{ width: '100%' }}>
+                  Proceed to Payment
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       )}
 
