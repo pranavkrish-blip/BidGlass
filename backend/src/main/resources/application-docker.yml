@@ -1,0 +1,40 @@
+spring:
+  config:
+    import: optional:configtree:/run/secrets/
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:/app/data/bidglass}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${google_client_id:missing-google-client-id}
+            client-secret: ${google_client_secret:missing-google-client-secret}
+            redirect-uri: http://localhost:8080/login/oauth2/code/google
+app:
+  jwt:
+    secret: ${jwt_secret:missing-jwt-secret-configure-compose-secrets}
+    secure-cookie: ${JWT_COOKIE_SECURE:false}
+  google:
+    client-id: ${google_client_id:missing-google-client-id}
+  cors:
+    origins: ${APP_CORS_ORIGINS:http://localhost:5173}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  demo-mode: ${DEMO_MODE:true}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+logging:
+  level:
+    com.bidglass: INFO
