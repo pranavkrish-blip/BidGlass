@@ -40,7 +40,7 @@ Open **http://localhost:5173/** in your browser.
 | `USER` | Bidder Three | `bidder3@bidglass.local` | `Bidder3Pass!` | Browse, search, bid, watchlist, notifications, and winner checkout |
 | `USER` | Bidder Four | `bidder4@bidglass.local` | `Bidder4Pass!` | Browse, search, bid, watchlist, notifications, and winner checkout |
 
-> **Demo Auction Duration vs. Payment Window:** Normal demo auctions run for **30 days** from start time. To demonstrate auction completion and checkout during a live demo, log in as `admin@bidglass.local` and use **Close auction** under **Manage auctions** (`#/admin/auctions`). Once closed with a winning bid, the winning bidder sees **Proceed to Payment** with a server-enforced **4-minute** simulated GPay/UPI checkout countdown.
+> **Demo Auction Duration vs. Payment Window:** Normal demo auctions run for **30 days** from start time. To demonstrate auction completion and checkout during a live demo, log in as `admin@bidglass.local` and use **Close auction** under **Manage auctions** (`#/admin/auctions`). Once closed with a winning bid, the winning bidder sees **Proceed to Payment** with a server-enforced **4-minute** UPI payment/reporting window.
 
 ---
 
@@ -71,9 +71,11 @@ BidGlass uses **Spring Security OAuth2 Client** on `:8080` while keeping its sta
 
 ---
 
-## 4. Simulated Payment Checkout Notice
+## 4. Post-auction UPI payment
 
-The post-auction payment screen (`#/auctions/:id/payment`) displays a **simulated** GPay / UPI demo QR (`frontend/public/gpay-demo-qr.svg`, fictional ID `demo.checkout@bidglass.sim`). It is **not bank-verified** and processes no real money; clicking **I've Paid** records a prototype `PAID` confirmation in `payment_sessions`.
+The winner checkout (`#/auctions/:id/payment`) displays the supplied personal UPI QR for **Pranav krishna** (`pranavkrishnavp06@okicici`) and the exact winning amount. Scanning the static QR may require the bidder to enter that amount manually; the **Open UPI app** link also passes the amount and auction reference to a UPI app. The bidder must check the payee and amount in their UPI app before authorizing the transfer.
+
+After the UPI app reports success, the winner can record the payment in BidGlass during the four-minute window. This is a buyer self-report: there is no bank/UPI integration, settlement verification, or automatic refund handling. The app records status `PAID` for the demo workflow and labels it **Payment reported**; that status alone is not proof that money arrived.
 
 ## 5. Restore the 12 demo auctions before a presentation
 
@@ -100,7 +102,7 @@ The reset has not been run against the presentation database during this handoff
 3. Open two bidder sessions with `bidder1@bidglass.local` and `bidder2@bidglass.local`; browse, search, and filter the same item.
 4. Bid from bidder 1, then submit a higher bid from bidder 2. A third bidder can enter a lower amount to show server/client validation. Confirm the bid history changes.
 5. Log back in as admin and close the auction early from **Manage auctions**.
-6. Confirm the non-winning bidder gets a forbidden response at the payment route. Open checkout as the winner and show the simulated QR and four-minute server deadline.
-7. Refresh the checkout page to show the same deadline, then click **I've Paid** to record the demo-only confirmation.
-8. Explain clearly that the QR and payment status are simulated and do not transfer or verify money.
+6. Confirm the non-winning bidder gets a forbidden response at the payment route. Open checkout as the winner and verify the supplied QR, payee, exact amount, and four-minute server deadline.
+7. The winner scans the QR or opens a UPI app, confirms the recipient and exact amount, and authorizes the transfer. Refresh checkout to show the same deadline.
+8. After the UPI app reports success, the winner can click **I’ve paid ₹…** to record their self-report. Explain that BidGlass does not independently verify the transfer.
 

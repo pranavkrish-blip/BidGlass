@@ -199,7 +199,7 @@ export default function BidPanel({
               {paymentSession?.status === 'PAID' ? (
                 <>
                   <div className="bid-state-banner bid-state-banner--winning">
-                    Payment confirmed · {paymentSession.reference}
+                    Payment reported · {paymentSession.reference}
                   </div>
                   <Link to={`/auctions/${auction.id}/payment`} className="btn btn--secondary" style={{ width: '100%' }}>
                     View payment receipt

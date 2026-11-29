@@ -12,8 +12,8 @@
   - `EnglishAuctionTest`, `SealedBidAuctionTest`, `AutoBidTest`, `BidServiceConcurrencyTest`, `ImportServiceTest`, `LabAndAdminControllerTest`, `EnhancementFeaturesTest`, `Phase2Wave0AcceptanceTest`, `ProductionConfigurationCheckTest`, `TimedCacheTest`
 
 ## 2. Automated Frontend Suite & Production Build
-- **Unit/Component Tests (`npm.cmd test` in `frontend/`):** **PASS** — `5` test files, `22` tests passed, including two local PNG asset-resolution tests.
-- **Production Build (`npm.cmd run build` in `frontend/`):** **PASS** — `vite build` transformed `68` modules; JavaScript `280.36 kB`, CSS `28.12 kB` (run `2026-11-29`).
+- **Unit/Component Tests (`npm.cmd test` in `frontend/`):** **PASS** — `5` test files, `22` tests passed, including checkout assertions for the supplied QR, exact amount-prefilled UPI link, and buyer-reported status.
+- **Production Build (`npm.cmd run build` in `frontend/`):** **PASS** — `vite build` transformed `68` modules; JavaScript `281.25 kB`, CSS `28.12 kB` (run `2026-11-29`).
 
 ## 3. Previously Recorded Live Browser End-to-End Verification (`http://localhost:5173`)
 The following walkthrough was recorded by Gemini on `2026-11-29` against Spring Boot (`:8080`, `dev` profile) + Vite (`:5173`). Codex did not repeat browser E2E during this handoff; the current presentation database was preserved. The isolated automated workflow coverage is listed above.
@@ -24,9 +24,9 @@ The following walkthrough was recorded by Gemini on `2026-11-29` against Spring 
    - `bidder2@bidglass.local` outbid at `₹4,750.00` (Bid History `(2)`)
    - `bidder3@bidglass.local` blocked from placing `₹4,600.00` (`min="5000"` validation; Bid History unchanged)
 4. **Admin Early Close:** `admin@bidglass.local` closed the auction from `#/admin/auctions`; status transitioned to `Ended` with winner `Bidder T.` (`₹4,750.00`).
-5. **Winner-Only Simulated GPay Checkout:**
+5. **Winner-Only Checkout (previous simulated version):**
    - `bidder1@bidglass.local` received `403` (`"Only the winning bidder can access payment for this auction."`) on `#/auctions/68/payment`.
-   - `bidder2@bidglass.local` opened `#/auctions/68/payment`, observed simulated QR (`/gpay-demo-qr.svg`, `"SIMULATED · NOT BANK-VERIFIED"`), 4-minute countdown (`03:59` -> `03:37` persisted across page reload with identical reference `BG-PAY-68-B494F2E3`), and confirmed payment via `"I've Paid"` (`PAID` receipt rendered).
+   - `bidder2@bidglass.local` opened `#/auctions/68/payment`, observed the then-current demo QR, four-minute countdown persistence, and prototype `PAID` report. The current checkout now uses the user-supplied personal QR and explicitly labels `PAID` as a buyer-reported, unverified status; this updated flow has automated frontend coverage but has not been manually exercised with a real UPI transfer.
 6. **Google OAuth2 Sign-In:** Manually verified earlier in the live browser (`GOOGLE_OAUTH2_LOGIN` succeeded, `Role.USER` persisted in H2 without duplicate rows); automated integration coverage in `GoogleOAuth2LoginTest`.
 
 ## 4. Database Backup & Security Check

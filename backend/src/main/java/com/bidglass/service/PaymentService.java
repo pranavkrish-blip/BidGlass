@@ -135,7 +135,7 @@ public class PaymentService {
                 user.getId(),
                 NotificationType.WON,
                 auctionId,
-                "Payment confirmed for " + response.auctionTitle() + " (Ref: " + response.reference() + ")."
+                "Buyer reported a UPI payment for " + response.auctionTitle() + " (Ref: " + response.reference() + "). Settlement is not verified by BidGlass."
         );
         return response;
     }

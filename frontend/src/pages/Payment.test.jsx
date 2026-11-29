@@ -37,7 +37,7 @@ describe('Payment page (WP-05)', () => {
     vi.resetAllMocks();
   });
 
-  it('starts payment session, renders 4-minute countdown, GPay QR, and confirms payment', async () => {
+  it('renders the supplied UPI QR, exact amount, and records a buyer-reported payment', async () => {
     const now = Date.now();
     api.post
       .mockResolvedValueOnce({
@@ -75,17 +75,23 @@ describe('Payment page (WP-05)', () => {
 
     expect(await screen.findByText('Vintage Seiko Watch')).toBeInTheDocument();
     expect(screen.getByText('BG-PAY-42-ABCD1234')).toBeInTheDocument();
-    expect(screen.getByAltText('Simulated GPay demo UPI QR code')).toBeInTheDocument();
+    expect(screen.getByAltText('UPI payment QR code for Pranav krishna')).toBeInTheDocument();
+    expect(screen.getByText('Exact winning amount to pay')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open UPI app · ₹15,000.00/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('am=15000.00')
+    );
     expect(screen.getByRole('timer')).toHaveTextContent('04:00');
 
-    const button = screen.getByRole('button', { name: "I've Paid" });
+    const button = screen.getByRole('button', { name: 'I’ve paid ₹15,000.00' });
     fireEvent.click(button);
 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith('/api/auctions/42/payment/confirm');
     });
-    expect(await screen.findByText('Payment confirmed')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: "I've Paid" })).not.toBeInTheDocument();
+    expect(await screen.findByText('Payment reported')).toBeInTheDocument();
+    expect(screen.getByText(/BidGlass cannot verify the UPI transfer/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'I’ve paid ₹15,000.00' })).not.toBeInTheDocument();
   });
 
   it('hides confirm button and shows expired alert when session is EXPIRED', async () => {
@@ -109,7 +115,7 @@ describe('Payment page (WP-05)', () => {
     renderPayment('99');
 
     expect(await screen.findByText('Payment window expired')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: "I've Paid" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /I’ve paid/ })).not.toBeInTheDocument();
   });
 
   it('shows Proceed to Payment button in BidPanel only for the winning bidder of an ENDED auction', () => {

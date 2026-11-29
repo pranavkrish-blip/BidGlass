@@ -40,6 +40,6 @@ public class PaymentController {
             @PathVariable Long auctionId,
             @AuthenticationPrincipal User user
     ) {
-        return ApiResponse.ok(paymentService.confirmPayment(auctionId, user), "Payment confirmed.");
+        return ApiResponse.ok(paymentService.confirmPayment(auctionId, user), "Payment report recorded. UPI settlement is not verified by BidGlass.");
     }
 }

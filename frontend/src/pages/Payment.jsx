@@ -81,13 +81,25 @@ export default function Payment() {
     return session.status;
   }, [session, remainingSeconds]);
 
+  const upiPaymentLink = useMemo(() => {
+    if (!session) return '';
+    const params = new URLSearchParams({
+      pa: 'pranavkrishnavp06@okicici',
+      pn: 'Pranav krishna',
+      am: Number(session.amount).toFixed(2),
+      cu: 'INR',
+      tn: `BidGlass ${session.reference}`,
+    });
+    return `upi://pay?${params.toString()}`;
+  }, [session]);
+
   const handleConfirmPaid = async () => {
     setConfirmError('');
     setConfirming(true);
     try {
       const updated = await api.post(`/api/auctions/${id}/payment/confirm`);
       syncSession(updated);
-      addToast('Payment confirmed!', 'success');
+      addToast('Payment report saved. The UPI transfer is not verified by BidGlass.', 'success');
     } catch (err) {
       setConfirmError(err?.message || 'Could not confirm payment.');
       addToast(err?.message || 'Could not confirm payment.', 'error');
@@ -128,7 +140,7 @@ export default function Payment() {
       <div className="glass" style={{ padding: 'var(--space-6)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
-            <span className="section-kicker">Winner checkout · Demo UPI / GPay</span>
+            <span className="section-kicker">Winner checkout · UPI payment</span>
             <h1 style={{ fontSize: 'var(--text-xl)', marginTop: 4 }}>{session.auctionTitle}</h1>
             <p style={{ color: 'var(--text-dim)', fontSize: 'var(--text-sm)', marginTop: 4 }}>
               Reference: <strong className="tabular-nums">{session.reference}</strong> · Winner: <strong>{session.winnerName}</strong>
@@ -143,7 +155,7 @@ export default function Payment() {
                   : 'badge--ending'
             }`}
           >
-            {effectiveStatus}
+            {effectiveStatus === 'PAID' ? 'REPORTED' : effectiveStatus}
           </span>
         </div>
 
@@ -155,7 +167,7 @@ export default function Payment() {
             alignItems: 'center',
           }}
         >
-          {/* Left column: GPay demo screenshot / placeholder */}
+          {/* Left column: user's supplied UPI QR code */}
           <div
             className="glass glass--strong"
             style={{
@@ -166,12 +178,12 @@ export default function Payment() {
           >
             {!qrFailed ? (
               <img
-                src="/gpay-demo-qr.svg"
-                alt="Simulated GPay demo UPI QR code"
+                src="/payment-upi-qr.png"
+                alt="UPI payment QR code for Pranav krishna"
                 onError={() => setQrFailed(true)}
                 style={{
                   width: '100%',
-                  maxWidth: 260,
+                  maxWidth: 320,
                   borderRadius: 'var(--radius-sm)',
                   margin: '0 auto',
                   display: 'block',
@@ -186,25 +198,39 @@ export default function Payment() {
                   background: 'rgba(255,255,255,0.6)',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: 'var(--text-lg)' }}>Simulated GPay / UPI Demo</div>
+                <div style={{ fontWeight: 700, fontSize: 'var(--text-lg)' }}>UPI QR unavailable</div>
                 <p style={{ color: 'var(--text-dim)', fontSize: 'var(--text-sm)', marginTop: 8 }}>
-                  Simulated demo checkout for {formatMoney(session.amount)}
+                  Use UPI ID pranavkrishnavp06@okicici and pay {formatMoney(session.amount)}.
                 </p>
               </div>
             )}
-            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)', marginTop: 10 }}>
-              Simulated GPay / UPI demo preview — not bank-verified; no real payment is processed.
+            <p style={{ fontSize: 'var(--text-sm)', fontWeight: 700, marginTop: 10 }}>
+              Payee: Pranav krishna
+            </p>
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)', marginTop: 4 }}>
+              UPI ID: pranavkrishnavp06@okicici
             </p>
           </div>
 
           {/* Right column: amount, countdown, and confirm action */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ padding: 16, borderRadius: 'var(--radius-sm)', border: '1px solid var(--hairline)' }}>
-              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)' }}>Winning amount due</div>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)' }}>Exact winning amount to pay</div>
               <div style={{ fontSize: 'var(--text-2xl, 1.8rem)', fontWeight: 700, marginTop: 4 }} className="tabular-nums">
                 {formatMoney(session.amount)}
               </div>
             </div>
+
+            {effectiveStatus === 'PENDING' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <a href={upiPaymentLink} className="btn btn--secondary" style={{ width: '100%', textAlign: 'center' }}>
+                  Open UPI app · {formatMoney(session.amount)}
+                </a>
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)', margin: 0 }}>
+                  Scan the QR or open a UPI app. Verify the payee and pay exactly the amount above; if the QR does not fill it in, enter it yourself.
+                </p>
+              </div>
+            )}
 
             {effectiveStatus === 'PENDING' && (
               <div
@@ -217,7 +243,7 @@ export default function Payment() {
                 }}
               >
                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--peach-ink)', fontWeight: 700 }}>
-                  Time remaining to confirm
+                  Time remaining to pay and report
                 </div>
                 <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: 4 }} className="tabular-nums">
                   {formatCountdown(remainingSeconds)}
@@ -238,9 +264,9 @@ export default function Payment() {
                   background: 'rgba(22, 163, 74, 0.1)',
                 }}
               >
-                <strong style={{ display: 'block', marginBottom: 4 }}>Payment confirmed</strong>
+                <strong style={{ display: 'block', marginBottom: 4 }}>Payment reported</strong>
                 <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-dim)', margin: 0 }}>
-                  Paid at {session.paidAt ? new Date(session.paidAt).toLocaleString() : 'just now'}. Reference:{' '}
+                  You reported paying at {session.paidAt ? new Date(session.paidAt).toLocaleString() : 'just now'}. BidGlass cannot verify the UPI transfer. Reference:{' '}
                   <span className="tabular-nums">{session.reference}</span>
                 </p>
               </div>
@@ -258,7 +284,7 @@ export default function Payment() {
               >
                 <strong style={{ display: 'block', marginBottom: 4 }}>Payment window expired</strong>
                 <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-dim)', margin: 0 }}>
-                  The 4-minute payment window has elapsed. Confirmation is disabled.
+                  The 4-minute payment window has elapsed. Payment reporting is disabled.
                 </p>
               </div>
             )}
@@ -277,7 +303,7 @@ export default function Payment() {
                 onClick={handleConfirmPaid}
                 style={{ width: '100%' }}
               >
-                {confirming ? 'Confirming payment…' : "I've Paid"}
+                {confirming ? 'Recording…' : `I’ve paid ${formatMoney(session.amount)}`}
               </button>
             )}
 
