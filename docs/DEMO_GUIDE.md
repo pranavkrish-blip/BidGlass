@@ -53,3 +53,27 @@ Configure these environment variables in your OS/shell before starting the backe
    - Always assigns `Role.USER` to new Google accounts and never automatically grants `ADMIN` privileges.
    - Issues the standard `bg_session` JWT `HttpOnly` cookie and redirects to `http://localhost:5173/`.
 5. React calls `/api/auth/me` with `credentials: 'include'`, recognizing the Google-authenticated user across reloads until logout (`/api/auth/logout`).
+
+---
+
+## 3. Google OAuth2 Verification Record (`2026-11-29`)
+
+### Manually Verified Checks (Observed in Server Logs & H2 Database)
+
+| Check | Status | Evidence |
+|---|---|---|
+| Google account authentication | Manually verified | Backend log (`10:33:57 IST`): `[AUTH] ... type=GOOGLE_OAUTH2_LOGIN email=pranavkrishnavp06@gmail.com result=OK` |
+| User creation & safe role assignment | Manually verified | H2 `users` table (`backend/data/bidglass.mv.db`): row `id=33`, `name=Pranav krishna`, `email=pranavkrishnavp06@gmail.com`, `role=USER`, `password_hash=NULL`, 21-char `google_sub` |
+| Post-login redirect to React homepage | Manually verified | User browser landed on `http://localhost:5173/` |
+| No duplicate user creation (DB state) | Verified | H2 queries confirmed `0` duplicate `email` rows and `0` duplicate `google_sub` rows across all 17 `users` records |
+
+### Checks Not Directly Captured in Manual Server Logs (Verified via Automated Tests)
+
+The following behaviors were not captured as log lines during the manual run (HTTP `GET /api/auth/me`, protected-route requests, and `POST /api/auth/logout` do not emit `INFO` logs by default), and are verified by automated integration tests in `backend/src/test/java/com/bidglass/GoogleOAuth2LoginTest.java` (`mvn -q test`):
+
+- JWT `HttpOnly` cookie (`bg_session`) persistence
+- `/api/auth/me` recognition after OAuth2 redirect
+- Protected route access (`/api/me/bids` allowed for `USER`, `/api/admin/users` forbidden with `403`)
+- Logout (`/api/auth/logout` clears `bg_session` with `Max-Age=0`; subsequent `/api/auth/me` returns `401`)
+- Repeat OAuth2 login reuse without creating duplicate accounts & safe email linking
+
