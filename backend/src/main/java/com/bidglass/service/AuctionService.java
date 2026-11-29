@@ -93,7 +93,9 @@ public class AuctionService {
                 filtered.add(toSummary(a));
             }
             filtered.sort(summaryComparator(sortKey));
-            return new org.springframework.data.domain.PageImpl<>(filtered, pageable, filtered.size());
+            int start = Math.min(filtered.size(), Math.max(0, page) * pageable.getPageSize());
+            int end = Math.min(filtered.size(), start + pageable.getPageSize());
+            return new org.springframework.data.domain.PageImpl<>(filtered.subList(start, end), pageable, filtered.size());
         }
 
         AuctionStatus status = null;

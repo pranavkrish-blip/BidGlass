@@ -28,7 +28,7 @@ public interface AuctionRepository extends JpaRepository<Auction, Long> {
 
     @Query("SELECT a FROM Auction a WHERE " +
            "(:q IS NULL OR LOWER(a.title) LIKE LOWER(CONCAT('%', :q, '%'))) AND " +
-           "(:category IS NULL OR a.category = :category) AND " +
+           "(:category IS NULL OR LOWER(a.category) = LOWER(:category)) AND " +
            "(:status IS NULL OR a.status = :status)")
     Page<Auction> search(@Param("q") String q,
                          @Param("category") String category,

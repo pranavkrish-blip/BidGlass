@@ -27,6 +27,7 @@ export default function Home() {
   const { user } = useAuth();
   const [status, setStatus] = useState('LIVE');
   const [category, setCategory] = useState('All');
+  const [catalogCategories, setCatalogCategories] = useState([]);
   const [query, setQuery] = useState('');
   const [auctions, setAuctions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,6 +39,12 @@ export default function Home() {
   const [recentAuctions, setRecentAuctions] = useState([]);
   const [paused, setPaused] = useState(false);
   const heroTrack = useRef(null);
+  const categories = useMemo(() => {
+    const standard = CATEGORIES.filter((item) => item !== 'All');
+    const extra = catalogCategories.filter((item) => !standard.some((known) => known.toLowerCase() === item.toLowerCase()));
+    return ['All', ...standard, ...extra.sort((a, b) => a.localeCompare(b))];
+  }, [catalogCategories]);
+  const hasActiveFilters = status !== 'LIVE' || category !== 'All' || Boolean(query.trim()) || sort !== 'ending';
 
   useEffect(() => {
     let active = true;
@@ -66,6 +73,19 @@ export default function Home() {
       clearTimeout(debounce);
     };
   }, [status, category, query, sort, page]);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/api/auctions?status=ALL&sort=newest&page=0&size=100')
+      .then((result) => {
+        if (active) {
+          const values = (result.content || []).map((item) => item.category?.trim()).filter(Boolean);
+          setCatalogCategories([...new Map(values.map((value) => [value.toLowerCase(), value])).values()]);
+        }
+      })
+      .catch(() => { if (active) setCatalogCategories([]); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -122,7 +142,7 @@ export default function Home() {
         />
       </div>
 
-      <section className="ending-strip-section" aria-label="Auctions ending soon">
+      {!hasActiveFilters && <section className="ending-strip-section" aria-label="Auctions ending soon">
         <div className="ending-strip__heading">
           <div><span className="section-kicker">The clock is ticking</span><h2>Ending soon</h2></div>
           {endingSoon.length > 3 && (
@@ -144,11 +164,11 @@ export default function Home() {
             {endingSoon.map((auction) => <div className="ending-strip__item" key={auction.id}><AuctionCard auction={auction} /></div>)}
           </div>
         ) : <p className="ending-strip__empty">Fresh auctions will appear here as they approach closing time.</p>}
-      </section>
+      </section>}
 
       <ActivityTicker />
 
-      {recentAuctions.length > 0 && (
+      {!hasActiveFilters && recentAuctions.length > 0 && (
         <section className="recent-section" aria-label="Recently viewed auctions">
           <div className="ending-strip__heading"><div><span className="section-kicker">Pick up where you left off</span><h2>Recently viewed</h2></div></div>
           <div className="recent-strip">{recentAuctions.map((auction) => <div className="recent-strip__item" key={auction.id}><AuctionCard auction={auction} /></div>)}</div>
@@ -176,7 +196,7 @@ export default function Home() {
             Category
           </span>
           <div className="category-filters" role="group" aria-label="Filter by category">
-            {CATEGORIES.map((item) => (
+            {categories.map((item) => (
               <button key={item} type="button" className={`chip${category === item ? ' chip--active' : ''}`} aria-pressed={category === item} onClick={() => { setCategory(item); setPage(0); }}>
                 {item}
               </button>
