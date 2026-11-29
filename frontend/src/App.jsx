@@ -6,6 +6,7 @@ import ProtectedRoute from './auth/ProtectedRoute';
 import AdminRoute from './auth/AdminRoute';
 import GlassFilters from './components/GlassFilters';
 import Navbar from './components/Navbar';
+import SiteFooter from './components/SiteFooter';
 import ToastHost from './components/ToastHost';
 
 import Home from './pages/Home';
@@ -99,6 +100,8 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
+
+          <SiteFooter />
         </div>
 
         <ToastHost />

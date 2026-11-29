@@ -38,15 +38,7 @@ export default function Navbar() {
     <>
       <header className="glass navbar">
         <Link to="/" className="navbar__brand">
-          <span
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--tide), var(--haze-violet))',
-              display: 'inline-block',
-            }}
-          />
+          <img src="/brand/bidglass-shield-gavel.png" alt="" aria-hidden="true" className="navbar__brand-mark" />
           BidGlass
         </Link>
 

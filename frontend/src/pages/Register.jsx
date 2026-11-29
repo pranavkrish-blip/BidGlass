@@ -50,6 +50,10 @@ export default function Register() {
     <div className="auth-wrapper">
       <div className="glass glass--strong auth-card">
         <div>
+          <Link to="/" className="auth-brand">
+            <img src="/brand/bidglass-shield-gavel.png" alt="" aria-hidden="true" />
+            <span>BidGlass</span>
+          </Link>
           <h1 style={{ fontSize: 'var(--text-xl)' }}>Create account</h1>
           <p style={{ color: 'var(--text-dim)', fontSize: 'var(--text-sm)', marginTop: 4 }}>
             Join BidGlass to bid in live and sealed auctions.

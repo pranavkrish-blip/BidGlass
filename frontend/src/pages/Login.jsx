@@ -65,6 +65,10 @@ export default function Login() {
     <div className="auth-wrapper">
       <div className="glass glass--strong auth-card">
         <div>
+          <Link to="/" className="auth-brand">
+            <img src="/brand/bidglass-shield-gavel.png" alt="" aria-hidden="true" />
+            <span>BidGlass</span>
+          </Link>
           <h1 style={{ fontSize: 'var(--text-xl)' }}>Log in</h1>
           <p style={{ color: 'var(--text-dim)', fontSize: 'var(--text-sm)', marginTop: 4 }}>
             Sign in to place bids and track your auctions.
