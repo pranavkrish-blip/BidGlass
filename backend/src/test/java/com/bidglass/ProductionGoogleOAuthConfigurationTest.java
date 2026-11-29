@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-        "spring.security.oauth2.client.registration.google.redirect-uri=https://bidglass92.vercel.app/login/oauth2/code/google"
+        "spring.security.oauth2.client.registration.google.redirect-uri=https://bidglass.vercel.app/login/oauth2/code/google"
 })
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -27,6 +27,6 @@ class ProductionGoogleOAuthConfigurationTest {
         mockMvc.perform(get("/oauth2/authorization/google"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", containsString(
-                        "redirect_uri=https://bidglass92.vercel.app/login/oauth2/code/google")));
+                        "redirect_uri=https://bidglass.vercel.app/login/oauth2/code/google")));
     }
 }

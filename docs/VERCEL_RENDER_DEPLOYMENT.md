@@ -23,11 +23,11 @@ Set the Vercel project Root Directory to frontend, build command to npm run buil
 
 In Vercel Settings → Environment Variables, add BIDGLASS_API_ORIGIN with the backend HTTPS origin and no trailing slash. Set it for Production (and Preview if used), then redeploy. frontend/vercel.mjs proxies /api/*, /oauth2/*, and /login/oauth2/*. Keep VITE_API_BASE_URL empty so browser API calls stay on the Vercel origin.
 
-render.yaml configures CORS and post-login redirects for https://bidglass92.vercel.app. If the Vercel domain changes, update APP_CORS_ORIGINS and FRONTEND_URL in Render and redeploy the backend.
+render.yaml configures CORS and post-login redirects for https://bidglass.vercel.app. If the Vercel domain changes, update APP_CORS_ORIGINS and FRONTEND_URL in Render and redeploy the backend.
 
 ## 3. Add live listings
 
-1. Register a normal bidder at https://bidglass92.vercel.app/#/register.
+1. Register a normal bidder at https://bidglass.vercel.app/#/register.
 2. Log in as admin@bidglass.local using the bootstrap password.
 3. In Admin → Import items, upload reference/seed/items-import-valid.csv.
 4. Confirm auction cards appear on Home. Production deliberately does not load development demo users or auctions.
@@ -36,7 +36,7 @@ render.yaml configures CORS and post-login redirects for https://bidglass92.verc
 
 Email/password registration works without Google credentials. To enable Google ID-token login, set VITE_GOOGLE_CLIENT_ID in Vercel and GOOGLE_CLIENT_ID in Render to the existing OAuth Web Client ID. The client ID is public; keep GOOGLE_CLIENT_SECRET only in Render if the authorization-code flow is used. Never put the secret in a VITE_ variable.
 
-For the authorization-code flow, GOOGLE_REDIRECT_URI is set to https://bidglass92.vercel.app/login/oauth2/code/google. Add that exact redirect URI to the existing Google OAuth client's authorized redirect URIs.
+For the authorization-code flow, GOOGLE_REDIRECT_URI is set to https://bidglass.vercel.app/login/oauth2/code/google. Add that exact redirect URI to the existing Google OAuth client's authorized redirect URIs.
 
 ## Troubleshooting
 
