@@ -2,6 +2,7 @@ package com.bidglass.web;
 
 import com.bidglass.domain.User;
 import com.bidglass.service.EventPublisher;
+import com.bidglass.service.AuctionService;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,13 +15,19 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class StreamController {
 
     private final EventPublisher eventPublisher;
+    private final AuctionService auctionService;
 
-    public StreamController(EventPublisher eventPublisher) {
+    public StreamController(EventPublisher eventPublisher, AuctionService auctionService) {
         this.eventPublisher = eventPublisher;
+        this.auctionService = auctionService;
     }
 
     @GetMapping(value = "/api/auctions/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter streamAuction(@PathVariable Long id) {
+    public SseEmitter streamAuction(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User currentUser
+    ) {
+        auctionService.ensureVisibleToUser(id, currentUser);
         return eventPublisher.subscribeAuction(id);
     }
 

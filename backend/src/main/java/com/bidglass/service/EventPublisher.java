@@ -137,6 +137,19 @@ public class EventPublisher {
         return new ArrayList<>(recentActivityFeed);
     }
 
+    public void hideAuctionActivity(Long auctionId) {
+        synchronized (this) {
+            recentActivityFeed.removeIf(activity -> auctionId.equals(activity.auctionId()));
+        }
+        for (SseEmitter emitter : activityEmitters) {
+            try {
+                emitter.send(SseEmitter.event().name("HIDE_AUCTION").data(Map.of("auctionId", auctionId)));
+            } catch (IOException e) {
+                activityEmitters.remove(emitter);
+            }
+        }
+    }
+
     private void broadcastViewerCount(Long auctionId, int count) {
         sendToAuction(auctionId, "VIEWERS", Map.of("auctionId", auctionId, "viewers", Math.max(0, count)));
     }

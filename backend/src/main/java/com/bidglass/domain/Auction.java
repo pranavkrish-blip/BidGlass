@@ -55,6 +55,9 @@ public abstract class Auction implements Biddable, Closable {
     @Column(nullable = false)
     private AuctionStatus status = AuctionStatus.SCHEDULED;
 
+    @Column(name = "hidden_from_public", nullable = false)
+    private boolean hiddenFromPublic = false;
+
     private Long highestBidderId;
     private Long winnerId;
 
@@ -148,6 +151,9 @@ public abstract class Auction implements Biddable, Closable {
 
     public AuctionStatus getStatus() { return status; }
     public void setStatus(AuctionStatus status) { this.status = status; }
+
+    public boolean isHiddenFromPublic() { return hiddenFromPublic; }
+    public void setHiddenFromPublic(boolean hiddenFromPublic) { this.hiddenFromPublic = hiddenFromPublic; }
 
     public AuctionType getType() { return type; }
     public void setType(AuctionType type) { this.type = type; }

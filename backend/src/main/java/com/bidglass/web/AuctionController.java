@@ -29,9 +29,13 @@ public class AuctionController {
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "ending") String sort,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "false") boolean includeHidden,
+            @AuthenticationPrincipal User currentUser
     ) {
-        return ApiResponse.ok(auctionService.listAuctions(q, category, status, sort, page, size));
+        boolean adminView = includeHidden && currentUser != null
+                && currentUser.getRole() == com.bidglass.domain.enums.Role.ADMIN;
+        return ApiResponse.ok(auctionService.listAuctions(q, category, status, sort, page, size, adminView));
     }
 
     @GetMapping("/trending")
@@ -50,12 +54,18 @@ public class AuctionController {
     }
 
     @GetMapping("/{id}/bids")
-    public ApiResponse<BidListResponse> bids(@PathVariable Long id) {
-        return ApiResponse.ok(auctionService.getBidsForAuction(id));
+    public ApiResponse<BidListResponse> bids(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User currentUser
+    ) {
+        return ApiResponse.ok(auctionService.getBidsForAuction(id, currentUser));
     }
 
     @GetMapping("/{id}/related")
-    public ApiResponse<java.util.List<AuctionSummaryResponse>> related(@PathVariable Long id) {
-        return ApiResponse.ok(auctionService.getRelatedAuctions(id));
+    public ApiResponse<java.util.List<AuctionSummaryResponse>> related(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User currentUser
+    ) {
+        return ApiResponse.ok(auctionService.getRelatedAuctions(id, currentUser));
     }
 }

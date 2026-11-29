@@ -26,6 +26,10 @@ export default function ActivityTicker() {
       if (!event) return;
       setEvents((current) => [event, ...current.filter((item) => item.createdAt !== event.createdAt)].slice(0, 8));
     },
+    HIDE_AUCTION: (event) => {
+      if (event?.auctionId == null) return;
+      setEvents((current) => current.filter((item) => item.auctionId !== event.auctionId));
+    },
   });
 
   const latest = events[0];

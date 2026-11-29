@@ -56,6 +56,19 @@ class AuctionSearchRegressionTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[*].title", hasItem("Vintage Camera")));
 
+        EnglishAuction hiddenEnded = saveAuction(owner, "Hidden ended lot", "Collectibles");
+        hiddenEnded.setStatus(AuctionStatus.ENDED);
+        hiddenEnded.setHiddenFromPublic(true);
+        auctions.save(hiddenEnded);
+
+        mvc.perform(get("/api/auctions").param("status", "ALL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[*].title", org.hamcrest.Matchers.not(hasItem("Hidden ended lot"))));
+
+        mvc.perform(get("/api/auctions").param("status", "ALL").param("includeHidden", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[*].title").value(org.hamcrest.Matchers.not(hasItem("Hidden ended lot"))));
+
         mvc.perform(get("/api/auctions/{id}", camera.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("Vintage Camera"));

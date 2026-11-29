@@ -198,6 +198,30 @@ public class AdminController {
         return ApiResponse.ok(AuctionSummaryResponse.from(saved, bidRepository.countByAuctionId(id)), "Item saved.");
     }
 
+    public record AuctionVisibilityRequest(boolean hiddenFromPublic) {}
+
+    @PostMapping("/auctions/{id}/visibility")
+    public ApiResponse<AuctionSummaryResponse> setAuctionVisibility(
+            @PathVariable Long id,
+            @RequestBody AuctionVisibilityRequest request,
+            @AuthenticationPrincipal User admin
+    ) {
+        Auction auction = auctionRepository.findById(id)
+                .orElseThrow(() -> new AuctionNotFoundException("Auction not found."));
+        if (auction.getStatus() != AuctionStatus.ENDED) {
+            throw new AuctionException("CONFLICT", "Only ended auctions can be hidden from public listings.");
+        }
+        auction.setHiddenFromPublic(request.hiddenFromPublic());
+        Auction saved = auctionRepository.save(auction);
+        if (request.hiddenFromPublic()) {
+            eventPublisher.hideAuctionActivity(id);
+        }
+        log.info(AuditLogFormatter.formatAdminAction("SET_AUCTION_VISIBILITY", admin.getId(),
+                "id=" + id + ",hidden=" + request.hiddenFromPublic()));
+        return ApiResponse.ok(AuctionSummaryResponse.from(saved, bidRepository.countByAuctionId(id)),
+                request.hiddenFromPublic() ? "Auction hidden from public listings." : "Auction shown in public listings.");
+    }
+
     @DeleteMapping("/auctions/{id}")
     @Operation(responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Auction has bids and cannot be deleted")})
     public ApiResponse<Void> deleteAuction(@PathVariable Long id, @AuthenticationPrincipal User admin) {

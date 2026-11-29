@@ -105,6 +105,7 @@ public final class AuctionDtos {
             Long highestBidderId,
             Long winnerId,
             String winnerName,
+            boolean hiddenFromPublic,
             boolean endingSoon
     ) {
         public static AuctionSummaryResponse from(Auction a, long bidCount) {
@@ -119,7 +120,8 @@ public final class AuctionDtos {
             return new AuctionSummaryResponse(
                     a.getId(), a.getTitle(), a.getCategory(), resolvedType, a.getStatus(),
                     a.getImageUrl(), a.getStartPrice(), a.getMinIncrement(), visiblePrice,
-                    a.getStartTime(), a.getEndTime(), bidCount, visibleLeader, a.getWinnerId(), winnerName, endingSoon
+                    a.getStartTime(), a.getEndTime(), bidCount, visibleLeader, a.getWinnerId(), winnerName,
+                    a.isHiddenFromPublic(), endingSoon
             );
         }
     }

@@ -14,6 +14,10 @@ public final class AuctionSpecifications {
     private AuctionSpecifications() {}
 
     public static Specification<Auction> search(String query, String category, AuctionStatus status) {
+        return search(query, category, status, false);
+    }
+
+    public static Specification<Auction> search(String query, String category, AuctionStatus status, boolean includeHidden) {
         String normalizedQuery = query == null || query.isBlank()
                 ? null
                 : query.trim().toLowerCase(Locale.ROOT);
@@ -35,6 +39,9 @@ public final class AuctionSpecifications {
             }
             if (status != null) {
                 predicates.add(criteriaBuilder.equal(root.get("status"), status));
+            }
+            if (!includeHidden) {
+                predicates.add(criteriaBuilder.isFalse(root.get("hiddenFromPublic")));
             }
             return criteriaBuilder.and(predicates.toArray(jakarta.persistence.criteria.Predicate[]::new));
         };
