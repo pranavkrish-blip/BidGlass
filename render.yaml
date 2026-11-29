@@ -30,6 +30,10 @@ services:
         value: https://bidglass92.vercel.app
       - key: FRONTEND_URL
         value: https://bidglass92.vercel.app
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       - key: GOOGLE_REDIRECT_URI
         value: https://bidglass92.vercel.app/login/oauth2/code/google
       - key: DEMO_MODE

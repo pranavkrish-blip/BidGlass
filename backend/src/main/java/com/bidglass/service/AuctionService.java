@@ -12,6 +12,7 @@ import com.bidglass.domain.enums.AuctionType;
 import com.bidglass.dto.AuctionDtos.*;
 import com.bidglass.exception.AuctionNotFoundException;
 import com.bidglass.repository.AuctionRepository;
+import com.bidglass.repository.AuctionSpecifications;
 import com.bidglass.repository.AutoBidRepository;
 import com.bidglass.repository.BidRepository;
 import com.bidglass.repository.UserRepository;
@@ -104,7 +105,7 @@ public class AuctionService {
         }
 
         if ("bids".equalsIgnoreCase(sortKey)) {
-            List<Auction> all = auctionRepository.search(cleanQ, cleanCat, status, Pageable.unpaged()).getContent();
+            List<Auction> all = auctionRepository.findAll(AuctionSpecifications.search(cleanQ, cleanCat, status), Pageable.unpaged()).getContent();
             List<AuctionSummaryResponse> mapped = new ArrayList<>(all.stream().map(this::toSummary).toList());
             mapped.sort(summaryComparator("bids"));
             int start = Math.min(mapped.size(), Math.max(0, page) * pageable.getPageSize());
@@ -112,7 +113,7 @@ public class AuctionService {
             return new org.springframework.data.domain.PageImpl<>(mapped.subList(start, end), pageable, mapped.size());
         }
 
-        return auctionRepository.search(cleanQ, cleanCat, status, pageable)
+        return auctionRepository.findAll(AuctionSpecifications.search(cleanQ, cleanCat, status), pageable)
                 .map(this::toSummary);
     }
 
@@ -289,7 +290,7 @@ public class AuctionService {
     public List<AuctionSummaryResponse> getRelatedAuctions(Long auctionId) {
         Auction auction = auctionRepository.findById(auctionId)
                 .orElseThrow(() -> new AuctionNotFoundException("Auction not found."));
-        return auctionRepository.search(null, auction.getCategory(), AuctionStatus.LIVE, PageRequest.of(0, 8, Sort.by("endTime").ascending()))
+        return auctionRepository.findAll(AuctionSpecifications.search(null, auction.getCategory(), AuctionStatus.LIVE), PageRequest.of(0, 8, Sort.by("endTime").ascending()))
                 .getContent()
                 .stream()
                 .filter(candidate -> !candidate.getId().equals(auctionId))

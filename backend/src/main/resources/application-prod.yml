@@ -10,6 +10,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+server:
+  forward-headers-strategy: framework
 app:
   jwt:
     secret: ${JWT_SECRET}

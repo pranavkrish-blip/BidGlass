@@ -28,9 +28,11 @@ public class HttpCookieOAuth2AuthorizationRequestRepository implements Authoriza
     public static final String OAUTH2_AUTH_REQUEST_COOKIE_NAME = "bg_oauth2_req";
     private static final int COOKIE_EXPIRE_SECONDS = 180;
 
+    private final boolean secureCookie;
     private final SecretKey signingKey;
 
     public HttpCookieOAuth2AuthorizationRequestRepository(AppProperties appProperties) {
+        this.secureCookie = appProperties.getJwt().isSecureCookie();
         String secret = appProperties.getJwt().getSecret();
         if (secret == null || secret.length() < 32) {
             throw new IllegalStateException("app.jwt.secret must contain at least 32 characters.");
@@ -58,6 +60,7 @@ public class HttpCookieOAuth2AuthorizationRequestRepository implements Authoriza
         String signed = serialize(authorizationRequest);
         ResponseCookie cookie = ResponseCookie.from(OAUTH2_AUTH_REQUEST_COOKIE_NAME, signed)
                 .httpOnly(true)
+                .secure(secureCookie)
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(COOKIE_EXPIRE_SECONDS)
@@ -76,6 +79,7 @@ public class HttpCookieOAuth2AuthorizationRequestRepository implements Authoriza
     public void clearCookie(HttpServletResponse response) {
         ResponseCookie cleared = ResponseCookie.from(OAUTH2_AUTH_REQUEST_COOKIE_NAME, "")
                 .httpOnly(true)
+                .secure(secureCookie)
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(0)
