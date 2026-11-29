@@ -17,7 +17,17 @@ BidGlass is a full-stack live auction and simulated post-auction checkout protot
 - **Simulated Post-Auction Payment Flow:**
   - Persistent `payment_sessions` table (`V2__create_payment_sessions.sql`), winner-only access, server-enforced `4`-minute (`240` s) countdown surviving page refresh, simulated GPay/UPI QR preview (`gpay-demo-qr.svg`, clearly marked *Simulated · Not bank-verified*), `"I've Paid"` confirmation, and duplicate/expired confirmation rejection (`409 Conflict`).
 
-## 2. Intentionally Out of Scope (Not Implemented)
+## 2. Final Architecture & Demo Assets
+- **Frontend:** React 18 + Vite, single light Liquid Glass theme, React Router, Vite dev proxy for `/api`, and local auction image assets served from `frontend/public/auction-images/`.
+- **Backend:** Java 17 + Spring Boot 3.2.5, stateless HttpOnly `bg_session` JWT authentication, email/password login, and Spring Security Google OAuth2. Google sign-in requires verified email and creates/reuses `USER` accounts by verified provider subject; configured admin identities cannot self-register or sign in with Google. Admins are provisioned out of band and use email/password. Session cookies use `Secure` in the `prod` profile.
+- **Persistence:** H2 file database in the `dev` profile, migrated by Flyway V1 baseline and V2 payment-session schema. H2 is local demo storage; the project MVP does not require Docker or PostgreSQL.
+- **Live behavior:** per-auction synchronized bidding, persisted bid history, Server-Sent Events for auction/notification updates, scheduled auction closure, and winner-only simulated payment sessions.
+- **Images:** all 12 seed entries point to local assets. The painting and six-volume clothbound book images are synthetic AI-generated illustrations; all listings are fictional and make no provenance/authenticity claim.
+
+## 3. Demo Data & Reset
+The five presentation accounts and passwords are listed in `docs/DEMO_GUIDE.md` and are local-only development credentials. Never reuse them outside this demonstration. Seeded listings, account examples, and the in-memory/temporary test workflows are not production customer data. Use `scripts/reset-demo-auctions.ps1` as documented in the demo guide; it previews by default and requires a fresh SHA-256-verified backup plus a confirmation code before applying changes.
+
+## 4. Intentionally Out of Scope (Not Implemented)
 - Real payment gateway / bank / UPI API verification or real money movement
 - Production cloud deployment, Docker/PostgreSQL hosting, or public internet exposure
 - Shipping, logistics, KYC, tax invoicing, or automated refunds

@@ -1,0 +1,34 @@
+{
+  "experiment": "memory",
+  "capturedAtUtc": "2026-11-28T16:08:10.8644040Z",
+  "javaVersion": "17.0.21.1",
+  "operatingSystem": "Microsoft Windows 10.0.26300",
+  "parameters": "/api/admin/lab/memory?n=200000",
+  "result": {
+    "experiment": "memory",
+    "n": 200000,
+    "runs": 5,
+    "rows": [
+      {
+        "variant": "int[] (primitive array)",
+        "meanMs": 0.748,
+        "stdDevMs": 0.146,
+        "minMs": 0.495,
+        "maxMs": 0.902,
+        "extra": "~0.76 MB delta, sum=19999900000"
+      },
+      {
+        "variant": "Integer[] (object array)",
+        "meanMs": 1.781,
+        "stdDevMs": 0.152,
+        "minMs": 1.604,
+        "maxMs": 2.036,
+        "extra": "~4.00 MB delta, sum=19999900000"
+      }
+    ],
+    "jvm": {
+      "version": "17.0.21.1",
+      "heapMaxMb": 6072
+    }
+  }
+}

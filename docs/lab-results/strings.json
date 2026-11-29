@@ -1,0 +1,58 @@
+{
+  "experiment": "strings",
+  "capturedAtUtc": "2026-11-28T16:08:07.5835191Z",
+  "javaVersion": "17.0.21.1",
+  "operatingSystem": "Microsoft Windows 10.0.26300",
+  "parameters": "/api/admin/lab/strings?n=5000",
+  "result": {
+    "experiment": "strings",
+    "n": 5000,
+    "runs": 5,
+    "rows": [
+      {
+        "variant": "String += in loop",
+        "meanMs": 75.223,
+        "stdDevMs": 56.835,
+        "minMs": 29.49,
+        "maxMs": 166.869,
+        "extra": "len=83890"
+      },
+      {
+        "variant": "StringBuilder.append",
+        "meanMs": 0.814,
+        "stdDevMs": 0.116,
+        "minMs": 0.703,
+        "maxMs": 1.036,
+        "extra": "len=83890"
+      },
+      {
+        "variant": "String.split(',')",
+        "meanMs": 23.587,
+        "stdDevMs": 4.721,
+        "minMs": 16.004,
+        "maxMs": 29.698,
+        "extra": "tokens=225000"
+      },
+      {
+        "variant": "StringTokenizer",
+        "meanMs": 23.559,
+        "stdDevMs": 7.403,
+        "minMs": 14.713,
+        "maxMs": 31.409,
+        "extra": "tokens=225000"
+      },
+      {
+        "variant": "Manual char scan",
+        "meanMs": 13.993,
+        "stdDevMs": 1.269,
+        "minMs": 12.908,
+        "maxMs": 16.323,
+        "extra": "tokens=225000"
+      }
+    ],
+    "jvm": {
+      "version": "17.0.21.1",
+      "heapMaxMb": 6072
+    }
+  }
+}

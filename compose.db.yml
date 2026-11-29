@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bidglass
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in your environment}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bidglass-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d bidglass"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  bidglass-postgres:

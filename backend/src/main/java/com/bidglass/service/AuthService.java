@@ -59,8 +59,10 @@ public class AuthService {
             throw new AuctionException("VALIDATION_ERROR", "An account with this email already exists.");
         }
 
-        Role role = isAdminEmail(email) ? Role.ADMIN : Role.USER;
-        User user = new User(req.name().trim(), email, passwordEncoder.encode(req.password()), role);
+        if (isAdminEmail(email)) {
+            throw new AuctionException("FORBIDDEN", "Configured admin accounts must be provisioned out of band.");
+        }
+        User user = new User(req.name().trim(), email, passwordEncoder.encode(req.password()), Role.USER);
         User saved = userRepository.save(user);
 
         Metrics.incrementRegistrations();
@@ -93,18 +95,27 @@ public class AuthService {
     @Transactional
     public User googleLogin(GoogleLoginRequest req) {
         var verified = googleTokenVerifier.verify(req.credential());
+        if (!verified.emailVerified()) {
+            throw new AuctionException("UNAUTHENTICATED", "Your Google email address must be verified before signing in.");
+        }
         String email = verified.email();
+        if (isAdminEmail(email)) {
+            throw new AuctionException("FORBIDDEN", "Admin accounts must sign in using email and password.");
+        }
 
         User user = userRepository.findByGoogleSub(verified.sub())
                 .or(() -> userRepository.findByEmail(email))
                 .orElseGet(() -> {
-                    Role role = isAdminEmail(email) ? Role.ADMIN : Role.USER;
-                    User newUser = new User(verified.name(), email, null, role);
+                    User newUser = new User(verified.name(), email, null, Role.USER);
                     newUser.setGoogleSub(verified.sub());
                     newUser.setAvatarUrl(verified.picture());
                     Metrics.incrementRegistrations();
                     return newUser;
                 });
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new AuctionException("FORBIDDEN", "Admin accounts must sign in using email and password.");
+        }
 
         if (user.getGoogleSub() == null) {
             user.setGoogleSub(verified.sub());
@@ -112,10 +123,6 @@ public class AuthService {
         if (user.getAvatarUrl() == null && verified.picture() != null) {
             user.setAvatarUrl(verified.picture());
         }
-        if (isAdminEmail(email)) {
-            user.setRole(Role.ADMIN);
-        }
-
         User saved = userRepository.save(user);
         Metrics.incrementLogins();
         log.info(AuditLogFormatter.formatAuthEvent("GOOGLE_LOGIN", email, "OK"));

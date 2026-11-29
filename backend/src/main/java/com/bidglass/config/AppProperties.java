@@ -42,6 +42,7 @@ public class AppProperties {
         private String secret;
         private long expirationMs = 86400000L;
         private String cookieName = "bg_session";
+        private boolean secureCookie;
 
         public String getSecret() { return secret; }
         public void setSecret(String secret) { this.secret = secret; }
@@ -51,6 +52,9 @@ public class AppProperties {
 
         public String getCookieName() { return cookieName; }
         public void setCookieName(String cookieName) { this.cookieName = cookieName; }
+
+        public boolean isSecureCookie() { return secureCookie; }
+        public void setSecureCookie(boolean secureCookie) { this.secureCookie = secureCookie; }
     }
 
     public static class Google {

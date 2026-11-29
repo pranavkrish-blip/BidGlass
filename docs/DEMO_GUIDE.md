@@ -50,14 +50,16 @@ BidGlass uses **Spring Security OAuth2 Client** on `:8080` while keeping its sta
 
 ### Environment Variables & Google Cloud Console
 - Environment variables (never committed to Git): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+- Session cookies are `HttpOnly` and `SameSite=Lax`; `JWT_COOKIE_SECURE` defaults to `false` in `dev` and `true` in `prod` (serve production over HTTPS).
 - Authorized redirect URI: `http://localhost:8080/login/oauth2/code/google`
 - Authorized JavaScript origins: `http://localhost:5173`, `http://localhost:8080`
 - Scopes: `openid`, `profile`, `email`
 - If your Google OAuth consent screen is in **Testing** mode, list your test Google account(s) under **Test users**.
 
 ### Security Rules
-- Google users are mapped by Google's stable `sub` identifier (`google_sub`).
+- Google users are mapped by Google's stable `sub` identifier (`google_sub`); the ID-token flow requires a verified email claim.
 - New Google accounts are always assigned `Role.USER`; `ADMIN` privileges are never granted automatically.
+- Password registration and either Google sign-in flow reject configured `ADMIN_EMAILS`; provision production admin rows out of band, then use email/password. The `dev` profile seeds the local demo admin.
 - Existing `USER` accounts with a matching verified email safely link `google_sub` while keeping password login intact; existing `ADMIN` accounts cannot be entered via Google OAuth2.
 
 ### Google OAuth2 Verification Record (`2026-11-29`)
@@ -72,3 +74,33 @@ BidGlass uses **Spring Security OAuth2 Client** on `:8080` while keeping its sta
 ## 4. Simulated Payment Checkout Notice
 
 The post-auction payment screen (`#/auctions/:id/payment`) displays a **simulated** GPay / UPI demo QR (`frontend/public/gpay-demo-qr.svg`, fictional ID `demo.checkout@bidglass.sim`). It is **not bank-verified** and processes no real money; clicking **I've Paid** records a prototype `PAID` confirmation in `payment_sessions`.
+
+## 5. Restore the 12 demo auctions before a presentation
+
+The reset script is dry-run by default. It previews the twelve exact admin-owned titles from `reference/seed/auctions.json` and does not modify the database unless `-Execute` and the confirmation code are supplied. Stop the Spring Boot backend first, then run from the project root in PowerShell:
+
+```powershell
+.\scripts\reset-demo-auctions.ps1
+```
+
+Review the preview. To execute the reset deliberately:
+
+```powershell
+.\scripts\reset-demo-auctions.ps1 -Execute -ConfirmationCode RESET-12-DEMO-AUCTIONS
+```
+
+Before any SQL changes, the script verifies there is exactly one matching row for each seeded title, confirms each belongs to `admin@bidglass.local`, copies `backend/data/bidglass.mv.db` to a timestamped `backup-bidglass-before-demo-reset-*.mv.db`, and verifies the SHA-256 hash matches. It then removes bids, auto-bids, and payment sessions only for those twelve lots, resets their bid/winner fields, image paths, LIVE statuses, and seed-derived start times with 30-day durations. It preserves all user rows (including Google-authenticated users), other auctions, watches, notifications, and existing backups. A final query verifies all twelve are LIVE with no bids, auto-bids, or payment sessions.
+
+The reset has not been run against the presentation database during this handoff. If a restore is needed, stop the backend, first make another copy of the current database, then copy the chosen verified backup over `backend/data/bidglass.mv.db`. Never copy a live H2 database while Spring Boot is running.
+
+## 6. College demonstration sequence
+
+1. Start the backend and frontend using the commands above.
+2. Log in as `admin@bidglass.local`; verify the dashboard and auction list.
+3. Open two bidder sessions with `bidder1@bidglass.local` and `bidder2@bidglass.local`; browse, search, and filter the same item.
+4. Bid from bidder 1, then submit a higher bid from bidder 2. A third bidder can enter a lower amount to show server/client validation. Confirm the bid history changes.
+5. Log back in as admin and close the auction early from **Manage auctions**.
+6. Confirm the non-winning bidder gets a forbidden response at the payment route. Open checkout as the winner and show the simulated QR and four-minute server deadline.
+7. Refresh the checkout page to show the same deadline, then click **I've Paid** to record the demo-only confirmation.
+8. Explain clearly that the QR and payment status are simulated and do not transfer or verify money.
+

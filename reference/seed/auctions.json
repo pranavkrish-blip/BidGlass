@@ -5,8 +5,8 @@
     "description": "Fictional demo listing: flagship smartphone in Natural Titanium finish with 256 GB storage, triple pro camera system, and titanium frame.",
     "category": "Electronics",
     "type": "ENGLISH",
-    "startPrice": 85000.00,
-    "minIncrement": 500.00,
+    "startPrice": 85000.0,
+    "minIncrement": 500.0,
     "startsInMinutes": -30,
     "durationDays": 30,
     "imageUrl": "/auction-images/iphone15-titanium-1.jpg"
@@ -17,8 +17,8 @@
     "description": "Fictional demo listing: anodized aluminum over-ear active noise-cancelling wireless headphones with breathable knit ear cushions and desk stand.",
     "category": "Electronics",
     "type": "ENGLISH",
-    "startPrice": 18500.00,
-    "minIncrement": 500.00,
+    "startPrice": 18500.0,
+    "minIncrement": 500.0,
     "startsInMinutes": -45,
     "durationDays": 30,
     "imageUrl": "/auction-images/wireless-anc-headphones-1.jpg"
@@ -29,8 +29,8 @@
     "description": "Fictional demo listing: 10.9-inch tablet in Mint finish with 128 GB storage and color-matched stylus for illustration and note-taking.",
     "category": "Gadgets",
     "type": "ENGLISH",
-    "startPrice": 22000.00,
-    "minIncrement": 500.00,
+    "startPrice": 22000.0,
+    "minIncrement": 500.0,
     "startsInMinutes": -60,
     "durationDays": 30,
     "imageUrl": "/auction-images/tab-s9-fe-mint-1.jpg"
@@ -41,8 +41,8 @@
     "description": "Fictional demo listing: compact 75% gasket-mounted mechanical keyboard with aluminum case, rotary volume knob, underglow diffuser, and coiled aviator USB-C cable.",
     "category": "Gadgets",
     "type": "ENGLISH",
-    "startPrice": 4500.00,
-    "minIncrement": 250.00,
+    "startPrice": 4500.0,
+    "minIncrement": 250.0,
     "startsInMinutes": -25,
     "durationDays": 30,
     "imageUrl": "/auction-images/hot-swappable-mechanical-keyboard-1.jpg"
@@ -53,8 +53,8 @@
     "description": "Fictional demo listing: classic mechanical 35mm rangefinder camera body in brushed silver and black leatherette paired with a 50mm f/2 manual prime lens.",
     "category": "Collectibles",
     "type": "ENGLISH",
-    "startPrice": 14000.00,
-    "minIncrement": 500.00,
+    "startPrice": 14000.0,
+    "minIncrement": 500.0,
     "startsInMinutes": -90,
     "durationDays": 30,
     "imageUrl": "/auction-images/vintage-35mm-film-camera-1.jpg"
@@ -65,11 +65,11 @@
     "description": "Fictional demo listing: 24×18 inch textured impasto oil painting on stretched canvas depicting misty terraced hillsides at dusk in slate and amber tones, set in a matte-black float frame.",
     "category": "Art",
     "type": "SEALED_BID",
-    "startPrice": 16000.00,
-    "minIncrement": 500.00,
+    "startPrice": 16000.0,
+    "minIncrement": 500.0,
     "startsInMinutes": -120,
     "durationDays": 30,
-    "imageUrl": "/auction-images/landscape-oil-painting-1.jpg"
+    "imageUrl": "/auction-images/landscape-oil-painting-1.png"
   },
   {
     "slug": "antique-hardcover-book-set",
@@ -77,11 +77,11 @@
     "description": "Fictional demo listing: six-volume linen-bound hardcover anthology in alternating navy and burgundy bindings with gold spine tooling and cream deckle-edge pages.",
     "category": "Books",
     "type": "ENGLISH",
-    "startPrice": 4800.00,
-    "minIncrement": 200.00,
+    "startPrice": 4800.0,
+    "minIncrement": 200.0,
     "startsInMinutes": -50,
     "durationDays": 30,
-    "imageUrl": "/auction-images/antique-hardcover-book-set-1.jpg"
+    "imageUrl": "/auction-images/antique-hardcover-book-set-1.png"
   },
   {
     "slug": "tintin-collection",
@@ -89,8 +89,8 @@
     "description": "Fictional demo listing: five-volume Franco-Belgian hardcover comic stack including Tintin, Blake & Mortimer, Spirou, Lucky Luke, and Asterix albums.",
     "category": "Books",
     "type": "ENGLISH",
-    "startPrice": 6500.00,
-    "minIncrement": 250.00,
+    "startPrice": 6500.0,
+    "minIncrement": 250.0,
     "startsInMinutes": -75,
     "durationDays": 30,
     "imageUrl": "/auction-images/tintin-collection-1.jpg"
@@ -101,8 +101,8 @@
     "description": "Fictional demo listing: 38mm brushed stainless-steel dress watch featuring a clean silver sunburst dial, faceted indices, and brown stitched leather strap.",
     "category": "Fashion",
     "type": "ENGLISH",
-    "startPrice": 7200.00,
-    "minIncrement": 300.00,
+    "startPrice": 7200.0,
+    "minIncrement": 300.0,
     "startsInMinutes": -40,
     "durationDays": 30,
     "imageUrl": "/auction-images/classic-analog-wristwatch-1.jpg"
@@ -113,8 +113,8 @@
     "description": "Fictional demo listing: maroon handwoven silk saree featuring traditional gold zari floral jaal motifs and an ornate woven pallu border.",
     "category": "Fashion",
     "type": "SEALED_BID",
-    "startPrice": 24000.00,
-    "minIncrement": 1000.00,
+    "startPrice": 24000.0,
+    "minIncrement": 1000.0,
     "startsInMinutes": -150,
     "durationDays": 30,
     "imageUrl": "/auction-images/banarasi-kadwa-1.jpg"
@@ -125,8 +125,8 @@
     "description": "Fictional demo listing: compact brushed stainless-steel home espresso machine with pressure gauge, 58mm portafilter, articulated steam wand, and walnut-handled tamper.",
     "category": "Home",
     "type": "ENGLISH",
-    "startPrice": 19500.00,
-    "minIncrement": 500.00,
+    "startPrice": 19500.0,
+    "minIncrement": 500.0,
     "startsInMinutes": -20,
     "durationDays": 30,
     "imageUrl": "/auction-images/home-espresso-machine-1.jpg"
@@ -137,8 +137,8 @@
     "description": "Fictional demo listing: flat-weave wool dhurrie rug with charcoal, ochre, and ivory geometric patterns and hand-knotted fringe edges.",
     "category": "Home",
     "type": "ENGLISH",
-    "startPrice": 8000.00,
-    "minIncrement": 300.00,
+    "startPrice": 8000.0,
+    "minIncrement": 300.0,
     "startsInMinutes": -35,
     "durationDays": 30,
     "imageUrl": "/auction-images/handwoven-wool-rug-1.jpg"

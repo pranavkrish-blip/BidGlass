@@ -1,0 +1,576 @@
+{
+  "auth": {
+    "register": {
+      "heading": "Create your account",
+      "subheading": "Join BidGlass to start bidding on auctions",
+      "labels": {
+        "name": "Full name",
+        "email": "Email address",
+        "password": "Password",
+        "confirmPassword": "Confirm password"
+      },
+      "placeholders": {
+        "name": "e.g. Priya Sharma",
+        "email": "you@example.com",
+        "password": "At least 8 characters",
+        "confirmPassword": "Re-enter your password"
+      },
+      "buttons": {
+        "submit": "Create account",
+        "submitting": "Creating account…",
+        "google": "Continue with Google",
+        "switchToLogin": "Already have an account? Sign in"
+      },
+      "validation": {
+        "nameRequired": "Enter your name so other bidders can identify you.",
+        "emailRequired": "Enter your email address.",
+        "emailInvalid": "That doesn't look like a valid email. Check for typos.",
+        "emailTaken": "An account with this email already exists. Try signing in instead.",
+        "passwordRequired": "Choose a password.",
+        "passwordTooShort": "Password must be at least 8 characters.",
+        "passwordMismatch": "Passwords don't match. Re-enter to confirm."
+      }
+    },
+    "login": {
+      "heading": "Welcome back",
+      "subheading": "Sign in to your BidGlass account",
+      "labels": {
+        "email": "Email address",
+        "password": "Password"
+      },
+      "placeholders": {
+        "email": "you@example.com",
+        "password": "Enter your password"
+      },
+      "buttons": {
+        "submit": "Sign in",
+        "submitting": "Signing in…",
+        "google": "Continue with Google",
+        "switchToRegister": "New here? Create an account"
+      },
+      "validation": {
+        "emailRequired": "Enter your email address.",
+        "emailInvalid": "That doesn't look like a valid email.",
+        "passwordRequired": "Enter your password.",
+        "invalidCredentials": "Incorrect email or password. Please try again."
+      }
+    },
+    "logout": {
+      "button": "Sign out",
+      "confirmTitle": "Sign out?",
+      "confirmBody": "You'll need to sign in again to place bids.",
+      "confirmAction": "Sign out",
+      "cancelAction": "Stay signed in"
+    }
+  },
+
+  "nav": {
+    "brand": "BidGlass",
+    "links": {
+      "home": "Auctions",
+      "myBids": "My bids",
+      "notifications": "Notifications",
+      "admin": "Admin"
+    },
+    "userMenu": {
+      "profile": "Profile",
+      "myBids": "My bids",
+      "notifications": "Notifications",
+      "signOut": "Sign out"
+    },
+    "mobileMenuLabel": "Menu",
+    "notificationBadge": "{{count}} unread",
+    "signIn": "Sign in",
+    "signUp": "Create account"
+  },
+
+  "home": {
+    "headline": "Discover auctions, place your bid",
+    "subheadline": "Browse live and upcoming auctions across every category",
+    "tabs": {
+      "all": "All",
+      "live": "Live now",
+      "upcoming": "Upcoming",
+      "ended": "Ended"
+    },
+    "search": {
+      "placeholder": "Search auctions by title or keyword…",
+      "ariaLabel": "Search auctions",
+      "clear": "Clear search"
+    },
+    "filters": {
+      "categoryLabel": "Category",
+      "categoryAll": "All categories",
+      "sortLabel": "Sort by",
+      "sortOptions": {
+        "endingSoon": "Ending soon",
+        "newest": "Newest first",
+        "priceLowHigh": "Price: low to high",
+        "priceHighLow": "Price: high to low"
+      }
+    },
+    "auctionCard": {
+      "startingAt": "Starting at {{amount}}",
+      "currentBid": "Current bid: {{amount}}",
+      "bids": "{{count}} bids",
+      "noBids": "No bids yet",
+      "endsIn": "Ends in {{time}}",
+      "startsIn": "Starts in {{time}}",
+      "ended": "Ended",
+      "sealedBid": "Sealed bid",
+      "englishAuction": "English auction",
+      "bidNow": "Bid now",
+      "viewDetails": "View details"
+    },
+    "empty": {
+      "noAuctions": "No auctions yet",
+      "noAuctionsBody": "Check back soon — new items are added regularly.",
+      "noResults": "No auctions match your search",
+      "noResultsBody": "Try a different keyword or clear your filters.",
+      "noLive": "No live auctions right now",
+      "noLiveBody": "Browse upcoming auctions to see what's coming next.",
+      "noUpcoming": "No upcoming auctions scheduled",
+      "noUpcomingBody": "Check back later for new listings.",
+      "noEnded": "No ended auctions to show",
+      "noEndedBody": "Completed auctions will appear here."
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{current}} of {{total}}",
+      "showing": "Showing {{from}}–{{to}} of {{total}} auctions"
+    }
+  },
+
+  "auctionDetail": {
+    "breadcrumb": "Back to auctions",
+    "badges": {
+      "live": "Live",
+      "scheduled": "Scheduled",
+      "ended": "Ended",
+      "cancelled": "Cancelled",
+      "english": "English auction",
+      "sealedBid": "Sealed bid"
+    },
+    "info": {
+      "category": "Category",
+      "startPrice": "Starting price",
+      "currentPrice": "Current bid",
+      "minIncrement": "Minimum increment",
+      "startTime": "Starts",
+      "endTime": "Ends",
+      "timeRemaining": "Time remaining",
+      "totalBids": "Total bids",
+      "highestBidder": "Leading bidder",
+      "winner": "Winner",
+      "you": "(you)",
+      "createdBy": "Listed by"
+    },
+    "bidPanel": {
+      "heading": "Place your bid",
+      "amountLabel": "Your bid (Rs.)",
+      "amountPlaceholder": "Enter amount in Rs.",
+      "minimumNote": "Minimum bid: Rs. {{amount}}",
+      "currentLeader": "You're the highest bidder!",
+      "outbid": "You've been outbid. Raise your bid to stay in the running.",
+      "buttons": {
+        "placeBid": "Place bid",
+        "placingBid": "Placing bid…",
+        "signInToBid": "Sign in to bid",
+        "quickBid": "Bid Rs. {{amount}}"
+      },
+      "validation": {
+        "amountRequired": "Enter a bid amount.",
+        "amountTooLow": "Your bid must be at least Rs. {{minimum}}. Increase your amount.",
+        "amountInvalid": "Enter a valid number with up to 2 decimal places.",
+        "notNegative": "Bid amount must be greater than zero."
+      }
+    },
+    "sealed": {
+      "heading": "Sealed-bid auction",
+      "description": "Individual bid amounts are hidden until the auction closes. You can place one bid — make it count.",
+      "bidCount": "{{count}} bids placed so far",
+      "yourBidPlaced": "Your bid has been placed. You'll be notified when the auction closes.",
+      "resultsAfterClose": "Results will be revealed when the auction ends."
+    },
+    "bidHistory": {
+      "heading": "Bid history",
+      "bidder": "{{name}}",
+      "amount": "Rs. {{amount}}",
+      "time": "{{time}}",
+      "noBids": "No bids have been placed yet. Be the first!",
+      "sealedNote": "Bid details are hidden for sealed-bid auctions."
+    },
+    "liveUpdates": {
+      "connected": "Live updates active",
+      "reconnecting": "Reconnecting to live updates…",
+      "newBid": "New bid: Rs. {{amount}} by {{bidder}}",
+      "extended": "Auction extended! New end time: {{endTime}}",
+      "closed": "This auction has closed."
+    },
+    "states": {
+      "scheduled": "This auction hasn't started yet. Bidding opens {{startTime}}.",
+      "ended": "This auction has ended.",
+      "cancelled": "This auction was cancelled.",
+      "wonByYou": "Congratulations! You won this auction with a bid of Rs. {{amount}}.",
+      "wonByOther": "This auction was won by {{winner}}."
+    }
+  },
+
+  "myBids": {
+    "heading": "My bids",
+    "subheading": "Track all your auction activity in one place",
+    "tabs": {
+      "all": "All",
+      "winning": "Winning",
+      "outbid": "Outbid",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "statuses": {
+      "winning": "Winning",
+      "outbid": "Outbid",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "statusDescriptions": {
+      "winning": "You're the highest bidder on this auction.",
+      "outbid": "Someone placed a higher bid. Raise yours to stay in the running.",
+      "won": "You won this auction!",
+      "lost": "The auction ended and another bidder won."
+    },
+    "bidInfo": {
+      "yourBid": "Your bid: Rs. {{amount}}",
+      "currentPrice": "Current price: Rs. {{amount}}",
+      "winningBid": "Winning bid: Rs. {{amount}}",
+      "placedAt": "Placed {{time}}"
+    },
+    "actions": {
+      "viewAuction": "View auction",
+      "bidAgain": "Bid again",
+      "bidHigher": "Raise bid"
+    },
+    "empty": {
+      "noBids": "You haven't placed any bids yet",
+      "noBidsBody": "Browse auctions and start bidding to see your activity here.",
+      "noBidsCta": "Browse auctions",
+      "noWinning": "You're not leading any auctions right now",
+      "noWinningBody": "Place a bid on a live auction to get started.",
+      "noOutbid": "You're not outbid on anything",
+      "noOutbidBody": "Great news — no action needed!",
+      "noWon": "You haven't won any auctions yet",
+      "noWonBody": "Keep bidding — your first win is around the corner.",
+      "noLost": "You haven't lost any auctions",
+      "noLostBody": "Nice — you're doing well!"
+    }
+  },
+
+  "notifications": {
+    "heading": "Notifications",
+    "markAllRead": "Mark all as read",
+    "markAsRead": "Mark as read",
+    "empty": {
+      "none": "No notifications yet",
+      "noneBody": "You'll see updates here when there's activity on your auctions."
+    },
+    "templates": {
+      "OUTBID": "You've been outbid on \"{{auctionTitle}}\". The current bid is Rs. {{amount}}.",
+      "WON": "Congratulations! You won \"{{auctionTitle}}\" with a bid of Rs. {{amount}}.",
+      "LOST": "The auction \"{{auctionTitle}}\" has ended. Unfortunately, another bidder won.",
+      "ENDING_SOON": "Heads up — \"{{auctionTitle}}\" ends in {{timeRemaining}}. Don't miss out!",
+      "NEW_ITEM": "A new auction is live: \"{{auctionTitle}}\". Starting at Rs. {{amount}}.",
+      "AUCTION_CLOSED": "The auction \"{{auctionTitle}}\" has been closed by the administrator."
+    },
+    "actions": {
+      "OUTBID": "Bid again",
+      "WON": "View auction",
+      "LOST": "Browse similar",
+      "ENDING_SOON": "Bid now",
+      "NEW_ITEM": "View auction",
+      "AUCTION_CLOSED": "View details"
+    },
+    "timeAgo": {
+      "justNow": "Just now",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "daysAgo": "{{count}}d ago"
+    }
+  },
+
+  "admin": {
+    "dashboard": {
+      "heading": "Admin dashboard",
+      "subheading": "Manage auctions, users, and platform settings",
+      "stats": {
+        "totalAuctions": "Total auctions",
+        "liveAuctions": "Live now",
+        "totalUsers": "Registered users",
+        "totalBids": "Bids placed"
+      },
+      "tabs": {
+        "auctions": "Auctions",
+        "users": "Users",
+        "diagnostics": "Diagnostics",
+        "lab": "Lab"
+      }
+    },
+    "auctionForm": {
+      "createHeading": "Create auction",
+      "editHeading": "Edit auction",
+      "labels": {
+        "title": "Title",
+        "description": "Description",
+        "category": "Category",
+        "imageUrl": "Image URL",
+        "type": "Auction type",
+        "startPrice": "Starting price (Rs.)",
+        "minIncrement": "Minimum bid increment (Rs.)",
+        "startTime": "Start date and time",
+        "endTime": "End date and time"
+      },
+      "placeholders": {
+        "title": "e.g. Vintage pocket watch",
+        "description": "Describe the item in detail…",
+        "category": "Select a category",
+        "imageUrl": "https://example.com/image.jpg",
+        "startPrice": "e.g. 500.00",
+        "minIncrement": "e.g. 50.00"
+      },
+      "typeOptions": {
+        "ENGLISH": "English auction — open, ascending bids",
+        "SEALED_BID": "Sealed bid — hidden bids, highest wins"
+      },
+      "buttons": {
+        "create": "Create auction",
+        "creating": "Creating…",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "delete": "Delete auction",
+        "deleting": "Deleting…",
+        "close": "Close auction",
+        "closing": "Closing…"
+      },
+      "validation": {
+        "titleRequired": "Enter an auction title.",
+        "descriptionRequired": "Add a description for the item.",
+        "categoryRequired": "Select a category.",
+        "typeRequired": "Choose an auction type.",
+        "startPriceRequired": "Set a starting price.",
+        "startPriceInvalid": "Starting price must be a positive number with up to 2 decimal places.",
+        "minIncrementRequired": "Set a minimum bid increment.",
+        "minIncrementInvalid": "Minimum increment must be a positive number.",
+        "startTimeRequired": "Choose when the auction should start.",
+        "endTimeRequired": "Choose when the auction should end.",
+        "endBeforeStart": "End time must be after the start time.",
+        "startInPast": "Start time cannot be in the past."
+      }
+    },
+    "auctionList": {
+      "heading": "All auctions",
+      "columns": {
+        "title": "Title",
+        "type": "Type",
+        "status": "Status",
+        "currentPrice": "Current price",
+        "bids": "Bids",
+        "startTime": "Starts",
+        "endTime": "Ends",
+        "actions": "Actions"
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete",
+        "close": "Close",
+        "view": "View"
+      },
+      "empty": "No auctions found. Create one to get started."
+    },
+    "deleteConfirm": {
+      "title": "Delete this auction?",
+      "body": "This permanently removes the auction. This can't be undone.",
+      "bodyHasBids": "This auction already has bids and cannot be deleted.",
+      "confirm": "Delete auction",
+      "cancel": "Keep auction"
+    },
+    "closeConfirm": {
+      "title": "Close this auction early?",
+      "body": "The auction will end immediately. The highest bidder (if any) will be declared the winner.",
+      "confirm": "Close auction",
+      "cancel": "Cancel"
+    },
+    "import": {
+      "heading": "Import auctions",
+      "description": "Upload a CSV file to create multiple auctions at once.",
+      "dropzone": "Drag and drop a CSV file here, or click to browse",
+      "maxSize": "Maximum file size: 2 MB",
+      "button": "Import auctions",
+      "importing": "Importing…",
+      "success": "Successfully imported {{count}} auctions.",
+      "formatHelp": "CSV columns: title, description, category, imageUrl, type, startPrice, minIncrement, startTime, endTime"
+    },
+    "users": {
+      "heading": "Users",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "createdAt": "Joined"
+      },
+      "roles": {
+        "USER": "User",
+        "ADMIN": "Admin"
+      },
+      "empty": "No users found."
+    },
+    "diagnostics": {
+      "heading": "Diagnostics",
+      "description": "System health and performance information.",
+      "button": "Run diagnostics",
+      "running": "Running diagnostics…"
+    },
+    "lab": {
+      "heading": "Lab",
+      "description": "Run performance benchmarks and experiments.",
+      "tests": {
+        "collections": "Collections",
+        "strings": "Strings",
+        "io": "I/O",
+        "memory": "Memory",
+        "race": "Race conditions",
+        "simulate": "Simulate"
+      },
+      "run": "Run test",
+      "running": "Running…"
+    }
+  },
+
+  "errors": {
+    "VALIDATION_ERROR": {
+      "title": "Some fields need attention",
+      "message": "One or more fields have invalid values. Check the highlighted fields and try again."
+    },
+    "UNAUTHENTICATED": {
+      "title": "You're not signed in",
+      "message": "Sign in to your account to continue."
+    },
+    "FORBIDDEN": {
+      "title": "Access denied",
+      "message": "You don't have permission to do that. Contact an admin if you think this is a mistake."
+    },
+    "NOT_FOUND": {
+      "title": "Not found",
+      "message": "The page or item you're looking for doesn't exist or has been removed."
+    },
+    "INVALID_BID": {
+      "title": "Bid not accepted",
+      "message": "Your bid amount is too low or the auction isn't accepting bids right now. Check the minimum bid and try a higher amount."
+    },
+    "AUCTION_CLOSED": {
+      "title": "Auction closed",
+      "message": "This auction has already ended, so new bids can't be placed."
+    },
+    "IMPORT_INVALID": {
+      "title": "Import failed",
+      "message": "The CSV file has formatting errors. Check that all required columns are present and values are valid, then try again."
+    },
+    "INTERNAL": {
+      "title": "Something went wrong",
+      "message": "An unexpected error occurred on our end. Please try again in a moment. If this keeps happening, contact support."
+    },
+    "NETWORK_ERROR": {
+      "title": "Connection problem",
+      "message": "We couldn't reach the server. Check your internet connection and try again."
+    },
+    "TIMEOUT": {
+      "title": "Request timed out",
+      "message": "The server took too long to respond. Please try again."
+    }
+  },
+
+  "toasts": {
+    "success": {
+      "bidPlaced": "Bid placed — Rs. {{amount}} on \"{{auctionTitle}}\"",
+      "accountCreated": "Account created — welcome to BidGlass!",
+      "signedIn": "Signed in successfully",
+      "signedOut": "You've been signed out",
+      "auctionCreated": "Auction \"{{title}}\" created",
+      "auctionUpdated": "Auction updated",
+      "auctionDeleted": "Auction deleted",
+      "auctionClosed": "Auction closed",
+      "auctionsImported": "Imported {{count}} auctions from CSV",
+      "notificationRead": "Notification marked as read",
+      "allNotificationsRead": "All notifications marked as read",
+      "copiedToClipboard": "Link copied to clipboard"
+    },
+    "error": {
+      "bidFailed": "Couldn't place your bid. {{reason}}",
+      "signInFailed": "Sign-in failed. Check your credentials and try again.",
+      "signUpFailed": "Couldn't create your account. {{reason}}",
+      "googleAuthFailed": "Google sign-in didn't complete. Try again or use email and password.",
+      "auctionCreateFailed": "Couldn't create the auction. {{reason}}",
+      "auctionUpdateFailed": "Couldn't save changes. {{reason}}",
+      "auctionDeleteFailed": "Couldn't delete the auction. {{reason}}",
+      "auctionCloseFailed": "Couldn't close the auction. {{reason}}",
+      "importFailed": "Import failed. {{reason}}",
+      "notificationFailed": "Couldn't update notification. Try again.",
+      "loadFailed": "Couldn't load data. Check your connection and try again.",
+      "unexpectedError": "Something went wrong. Please try again."
+    }
+  },
+
+  "common": {
+    "loading": "Loading…",
+    "loadingAuctions": "Loading auctions…",
+    "loadingBids": "Loading bid history…",
+    "loadingNotifications": "Loading notifications…",
+    "retry": "Try again",
+    "retryDescription": "Something went wrong loading this content.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "search": "Search",
+    "clear": "Clear",
+    "confirm": "Confirm",
+    "done": "Done",
+    "yes": "Yes",
+    "no": "No",
+    "or": "or",
+    "confirmModal": {
+      "defaultTitle": "Are you sure?",
+      "defaultBody": "This action can't be undone.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "currency": {
+      "code": "INR",
+      "symbol": "Rs.",
+      "format": "Rs. {{amount}}",
+      "decimalPlaces": 2
+    },
+    "time": {
+      "days": "{{count}}d",
+      "hours": "{{count}}h",
+      "minutes": "{{count}}m",
+      "seconds": "{{count}}s",
+      "ending": "Ending {{time}}",
+      "ended": "Ended {{time}}",
+      "starting": "Starting {{time}}"
+    },
+    "aria": {
+      "closeDialog": "Close dialog",
+      "openMenu": "Open menu",
+      "notifications": "Notifications",
+      "loading": "Content is loading",
+      "bidAmount": "Bid amount in Indian rupees"
+    },
+    "footer": {
+      "copyright": "© {{year}} BidGlass. All rights reserved."
+    }
+  }
+}

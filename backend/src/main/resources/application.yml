@@ -63,6 +63,7 @@ app:
     secret: ${JWT_SECRET:}
     expiration-ms: 86400000  # 24 hours
     cookie-name: bg_session
+    secure-cookie: ${JWT_COOKIE_SECURE:false}
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
   admin:

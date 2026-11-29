@@ -1,0 +1,26 @@
+{
+  "experiment": "simulate",
+  "capturedAtUtc": "2026-11-28T16:08:10.9789408Z",
+  "javaVersion": "17.0.21.1",
+  "operatingSystem": "Microsoft Windows 10.0.26300",
+  "parameters": "/api/admin/lab/simulate?bots=12",
+  "result": {
+    "experiment": "simulate",
+    "n": 12,
+    "runs": 1,
+    "rows": [
+      {
+        "variant": "Concurrent Bots (12 threads x 3 rounds)",
+        "meanMs": 93.514,
+        "stdDevMs": 0.0,
+        "minMs": 93.514,
+        "maxMs": 93.514,
+        "extra": "accepted=7, rejected=29, finalPrice=₹2750.00"
+      }
+    ],
+    "jvm": {
+      "version": "17.0.21.1",
+      "heapMaxMb": 6072
+    }
+  }
+}

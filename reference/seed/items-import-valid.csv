@@ -1,0 +1,3 @@
+title,category,type,startPrice,minIncrement,startsInMinutes,endsInMinutes,imageUrl,description
+Sony Camera,Gadgets,ENGLISH,25000,500,-10,1440,https://picsum.photos/seed/cam/800/600,"Mirrorless camera, lightly used"
+Art Print,Art,SEALED_BID,5000,200,15,2880,https://picsum.photos/seed/art/800/600,Limited print

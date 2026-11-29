@@ -1,0 +1,50 @@
+{
+  "experiment": "io",
+  "capturedAtUtc": "2026-11-28T16:08:08.5421910Z",
+  "javaVersion": "17.0.21.1",
+  "operatingSystem": "Microsoft Windows 10.0.26300",
+  "parameters": "/api/admin/lab/io?bytes=131072",
+  "result": {
+    "experiment": "io",
+    "n": 131072,
+    "runs": 5,
+    "rows": [
+      {
+        "variant": "FileInputStream (unbuffered byte)",
+        "meanMs": 344.838,
+        "stdDevMs": 89.044,
+        "minMs": 273.025,
+        "maxMs": 518.627,
+        "extra": "bytes=131076, checksum=6630261"
+      },
+      {
+        "variant": "BufferedInputStream (1 KB)",
+        "meanMs": 3.94,
+        "stdDevMs": 0.212,
+        "minMs": 3.629,
+        "maxMs": 4.195,
+        "extra": "buffer=1024B, checksum=6630261"
+      },
+      {
+        "variant": "BufferedInputStream (8 KB)",
+        "meanMs": 6.515,
+        "stdDevMs": 1.35,
+        "minMs": 4.001,
+        "maxMs": 7.805,
+        "extra": "buffer=8192B, checksum=6630261"
+      },
+      {
+        "variant": "BufferedInputStream (64 KB)",
+        "meanMs": 6.423,
+        "stdDevMs": 1.373,
+        "minMs": 4.262,
+        "maxMs": 7.943,
+        "extra": "buffer=65536B, checksum=6630261"
+      }
+    ],
+    "jvm": {
+      "version": "17.0.21.1",
+      "heapMaxMb": 6072
+    }
+  }
+}
