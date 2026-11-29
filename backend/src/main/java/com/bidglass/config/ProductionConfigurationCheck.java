@@ -20,15 +20,23 @@ public class ProductionConfigurationCheck implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        require("DB_URL");
-        require("DB_USER");
-        require("DB_PASSWORD");
+        String jdbcUrl = environment.getProperty("DB_URL", "").trim();
+        String databaseUrl = environment.getProperty("DATABASE_URL", "").trim();
+        if (jdbcUrl.isBlank() && databaseUrl.isBlank()) {
+            throw new IllegalStateException("Required production setting DB_URL or DATABASE_URL is missing.");
+        }
+        if (!jdbcUrl.isBlank()) {
+            require("DB_USER");
+            require("DB_PASSWORD");
+            if (!jdbcUrl.startsWith("jdbc:postgresql:")) {
+                throw new IllegalStateException("Production DB_URL must use jdbc:postgresql.");
+            }
+        } else if (!(databaseUrl.startsWith("postgresql://") || databaseUrl.startsWith("postgres://"))) {
+            throw new IllegalStateException("Production DATABASE_URL must be a PostgreSQL connection URL.");
+        }
+
         require("ADMIN_EMAILS");
         require("APP_CORS_ORIGINS");
-        String dbUrl = environment.getProperty("DB_URL", "");
-        if (!dbUrl.startsWith("jdbc:postgresql:")) {
-            throw new IllegalStateException("Production DB_URL must use jdbc:postgresql.");
-        }
         String jwtSecret = appProperties.getJwt().getSecret();
         if (jwtSecret == null || jwtSecret.length() < 32) {
             throw new IllegalStateException("Production JWT_SECRET must contain at least 32 characters.");

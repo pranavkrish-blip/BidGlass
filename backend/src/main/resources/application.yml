@@ -43,7 +43,7 @@ spring:
               - openid
               - profile
               - email
-            redirect-uri: http://localhost:8080/login/oauth2/code/google
+            redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
 
   # File upload limits (for CSV)
   servlet:
@@ -52,7 +52,7 @@ spring:
       max-request-size: 2MB
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
     include-message: never
