@@ -30,6 +30,7 @@ The following walkthrough was recorded by Gemini on `2026-11-29` against Spring 
 
 ## 4. Database Backup & Security Check
 - **Local DB backup:** Created and verified `backend/data/backup-bidglass-pre-final-mvp.mv.db` (`17` users, `39` legacy auctions) prior to refreshing demo auction rows in `backend/data/bidglass.mv.db`.
+- **Demo reset procedure:** **PASS** on a throwaway file-based H2 fixture under the system temp directory. Dry-run previewed 12 fake admin-owned lots; execute created a matching SHA-256-verified backup, reset the lots, and verified 12 `LIVE` rows with zero bids, auto-bids, or payment sessions. This procedure was not run against `backend/data/bidglass.mv.db`.
 - **Security cleanup:** Removed personal UPI QR image (`gpay-demo-qr.jpg`, replaced by simulated `gpay-demo-qr.svg`), redacted personal email/name from `docs/DEMO_GUIDE.md`, and verified `backend/data/` and `.env*` remain excluded via `.gitignore`.
 - **Role assignment audit:** Self-service password registration and Google ID-token sign-in cannot create or elevate admin accounts. Google ID-token sign-in requires Google's verified-email claim; configured admin identities must be provisioned out of band and use email/password. Seeded local demo admin remains available in `dev`.
 - **JWT cookie:** `HttpOnly; SameSite=Lax`; `Secure` is off in `dev` and on by default in `prod` (`JWT_COOKIE_SECURE` can override), with regression coverage for both the session and clearing cookies.
