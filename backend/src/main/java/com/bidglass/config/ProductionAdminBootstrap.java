@@ -17,7 +17,7 @@ import java.util.Locale;
 
 /**
  * Creates the first production administrator only when explicitly configured.
- * Remove INITIAL_ADMIN_PASSWORD from the host after the first successful startup.
+ * The password may be removed after creation; existing admin credentials are never reset here.
  */
 @Component
 @Profile("prod")
@@ -46,17 +46,14 @@ public class ProductionAdminBootstrap implements ApplicationRunner {
         String email = environment.getProperty("INITIAL_ADMIN_EMAIL", "").trim().toLowerCase(Locale.ROOT);
         String password = environment.getProperty("INITIAL_ADMIN_PASSWORD", "");
 
-        if (email.isBlank() && password.isBlank()) {
-            return;
-        }
-        if (email.isBlank() || password.isBlank()) {
-            throw new IllegalStateException("Set both INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD for initial admin setup.");
+        if (email.isBlank()) {
+            if (password.isBlank()) {
+                return;
+            }
+            throw new IllegalStateException("Set INITIAL_ADMIN_EMAIL when configuring an initial admin password.");
         }
         if (!appProperties.getAdmin().getEmailList().contains(email)) {
             throw new IllegalStateException("INITIAL_ADMIN_EMAIL must also appear in ADMIN_EMAILS.");
-        }
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new IllegalStateException("INITIAL_ADMIN_PASSWORD must be at least 12 characters.");
         }
 
         User existing = userRepository.findByEmail(email).orElse(null);
@@ -64,10 +61,18 @@ public class ProductionAdminBootstrap implements ApplicationRunner {
             if (existing.getRole() != Role.ADMIN) {
                 throw new IllegalStateException("Initial admin email already belongs to a non-admin account.");
             }
+            // No password is needed after this account exists. A provided value never resets it.
             return;
         }
 
+        if (password.isBlank()) {
+            throw new IllegalStateException("INITIAL_ADMIN_PASSWORD is required until the initial admin account is created.");
+        }
+        if (password.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalStateException("INITIAL_ADMIN_PASSWORD must be at least 12 characters.");
+        }
+
         userRepository.save(new User("BidGlass Admin", email, passwordEncoder.encode(password), Role.ADMIN));
-        log.info("Created the initial production admin account for {}", email);
+        log.info("Created the initial production admin account.");
     }
 }
