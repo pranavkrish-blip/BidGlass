@@ -22,9 +22,12 @@ import com.bidglass.repository.AutoBidRepository;
 import com.bidglass.repository.BidRepository;
 import com.bidglass.repository.UserRepository;
 import com.bidglass.util.AuditLogFormatter;
+import com.bidglass.util.CurrencyFormatter;
 import com.bidglass.util.Metrics;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -46,6 +49,10 @@ import java.util.Set;
 public class BidService {
 
     private static final Logger log = LoggerFactory.getLogger(BidService.class);
+    private static final BigDecimal DATABASE_MAX_BID_AMOUNT = new BigDecimal("9999999999.99");
+
+    @Value("${BIDGLASS_MAX_BID_AMOUNT:10000000.00}")
+    private BigDecimal maximumBidAmount = new BigDecimal("10000000.00");
 
     private final KeyedLockRegistry<Long> lockRegistry;
     private final TransactionTemplate transactionTemplate;
@@ -77,12 +84,21 @@ public class BidService {
         this.auctionService = auctionService;
     }
 
+    @PostConstruct
+    void validateMaximumBidConfiguration() {
+        if (maximumBidAmount == null || maximumBidAmount.signum() <= 0
+                || maximumBidAmount.compareTo(DATABASE_MAX_BID_AMOUNT) > 0) {
+            throw new IllegalStateException("BIDGLASS_MAX_BID_AMOUNT must be positive and fit the bid database column.");
+        }
+    }
+
     public BidResponse placeBid(Long auctionId, User bidder, BigDecimal rawAmount) {
         if (bidder.getRole() == Role.ADMIN) {
             throw new UnauthorizedActionException("Admins cannot place bids.");
         }
 
         BigDecimal amount = rawAmount.setScale(AuctionConstants.MONEY_SCALE, RoundingMode.HALF_UP);
+        enforceMaximumBid(amount);
         Object lock = lockRegistry.lockFor(auctionId);
 
         BidOutcome outcome;
@@ -160,6 +176,7 @@ public class BidService {
         }
 
         BigDecimal maxAmount = rawMaxAmount.setScale(AuctionConstants.MONEY_SCALE, RoundingMode.HALF_UP);
+        enforceMaximumBid(maxAmount);
         Object lock = lockRegistry.lockFor(auctionId);
 
         AutoBidTxResult txResult;
@@ -339,10 +356,17 @@ public class BidService {
     }
 
     private Bid saveEnglishBid(EnglishAuction english, Long bidderId, BigDecimal amount) {
+        enforceMaximumBid(amount);
         Bid bid = new Bid(english.getId(), bidderId, amount);
         Bid saved = bidRepository.save(bid);
         english.applyBid(saved);
         return saved;
+    }
+
+    private void enforceMaximumBid(BigDecimal amount) {
+        if (amount == null || amount.compareTo(maximumBidAmount) > 0) {
+            throw new InvalidBidException("The maximum allowed bid is " + CurrencyFormatter.formatInr(maximumBidAmount) + ".");
+        }
     }
 
     private BigDecimal minimumNextFor(EnglishAuction english) {
@@ -401,7 +425,7 @@ public class BidService {
                         NotificationType.OUTBID,
                         auctionId,
                         outcome.auctionTitle(),
-                        outcome.primaryBid().getAmount().toPlainString()
+                        CurrencyFormatter.formatIndianNumber(outcome.primaryBid().getAmount())
                 );
             }
         }
@@ -429,7 +453,7 @@ public class BidService {
                         NotificationType.OUTBID,
                         auctionId,
                         outcome.auctionTitle(),
-                        extra.resultingPrice().toPlainString()
+                        CurrencyFormatter.formatIndianNumber(extra.resultingPrice())
                 );
             }
         }
@@ -446,7 +470,7 @@ public class BidService {
                         NotificationType.OUTBID,
                         auctionId,
                         String.format("Your auto-bid maximum of ₹%s on %s was reached.",
-                                notice.maxAmount().toPlainString(), outcome.auctionTitle())
+                                CurrencyFormatter.formatIndianNumber(notice.maxAmount()), outcome.auctionTitle())
                 );
             }
         }

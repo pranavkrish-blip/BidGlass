@@ -12,6 +12,7 @@ import com.bidglass.exception.AuctionNotFoundException;
 import com.bidglass.repository.AuctionRepository;
 import com.bidglass.repository.BidRepository;
 import com.bidglass.repository.WatchRepository;
+import com.bidglass.util.CurrencyFormatter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -172,7 +173,7 @@ public class ClosingService {
         auctionService.evictCache(auctionId);
         eventPublisher.publishClosed(outcome.auctionId(), outcome.winnerId(), outcome.finalPrice());
 
-        String priceStr = outcome.finalPrice().toPlainString();
+        String priceStr = CurrencyFormatter.formatIndianNumber(outcome.finalPrice());
         if (outcome.winnerId() != null) {
             notificationService.notify(outcome.winnerId(), NotificationType.WON, outcome.auctionId(), outcome.title(), priceStr);
         }

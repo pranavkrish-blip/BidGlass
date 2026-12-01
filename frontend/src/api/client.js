@@ -13,6 +13,13 @@ export function formatMoney(value) {
   })}`;
 }
 
+export function formatRupeesInText(text) {
+  if (typeof text !== 'string' || !text) return text ?? '';
+  const escapedCurrency = CURRENCY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:${escapedCurrency}|₹)(\\d+(?:\\.\\d{1,2})?)(?![\\d,])`, 'g');
+  return text.replace(pattern, (_match, rawAmount) => formatMoney(rawAmount));
+}
+
 export class ApiError extends Error {
   constructor(status, code, message, fieldErrors = []) {
     super(message);

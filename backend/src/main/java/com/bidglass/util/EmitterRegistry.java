@@ -16,22 +16,28 @@ public class EmitterRegistry<K, V> {
     private final ConcurrentHashMap<K, Set<V>> buckets = new ConcurrentHashMap<>();
 
     public int add(K key, V value) {
-        Set<V> set = buckets.computeIfAbsent(key, ignored -> new HashSet<>());
-        synchronized (set) {
-            set.add(value);
-            return set.size();
-        }
+        int[] size = new int[1];
+        buckets.compute(key, (ignored, set) -> {
+            Set<V> target = set == null ? new HashSet<>() : set;
+            synchronized (target) {
+                target.add(value);
+                size[0] = target.size();
+            }
+            return target;
+        });
+        return size[0];
     }
 
     public int remove(K key, V value) {
-        Set<V> set = buckets.get(key);
-        if (set == null) {
-            return 0;
-        }
-        synchronized (set) {
-            set.remove(value);
-            return set.size();
-        }
+        int[] size = new int[1];
+        buckets.computeIfPresent(key, (ignored, set) -> {
+            synchronized (set) {
+                set.remove(value);
+                size[0] = set.size();
+                return set.isEmpty() ? null : set;
+            }
+        });
+        return size[0];
     }
 
     public int count(K key) {

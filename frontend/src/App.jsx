@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { ToastProvider } from './hooks/useToast';
+import { NotificationProvider } from './notifications/NotificationContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import AdminRoute from './auth/AdminRoute';
 import GlassFilters from './components/GlassFilters';
@@ -33,7 +34,8 @@ export default function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-        <GlassFilters />
+        <NotificationProvider>
+          <GlassFilters />
 
         <div className="bg-field" aria-hidden="true">
           <div className="bg-field__blob bg-field__blob--violet" />
@@ -104,7 +106,8 @@ export default function App() {
           <SiteFooter />
         </div>
 
-        <ToastHost />
+          <ToastHost />
+        </NotificationProvider>
       </ToastProvider>
     </AuthProvider>
   );

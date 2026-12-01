@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '../api/client';
+import { api, formatMoney, formatRupeesInText } from '../api/client';
+import { recordRecentlyViewed } from '../utils/recentlyViewed';
 import { useAuth } from '../auth/AuthContext';
 import { useSSE } from '../hooks/useSSE';
 import { useToast } from '../hooks/useToast';
@@ -56,15 +57,14 @@ export default function AuctionDetail() {
 
   useEffect(() => {
     if (!auction) return;
-    try {
-      const recent = JSON.parse(localStorage.getItem('bidglass.recentlyViewed') || '[]');
-      localStorage.setItem('bidglass.recentlyViewed', JSON.stringify([auction.id, ...recent.filter((itemId) => itemId !== auction.id)].slice(0, 8)));
-      if (!user || user.role !== 'USER') {
+    recordRecentlyViewed(auction.id);
+    if (!user || user.role !== 'USER') {
+      try {
         const watched = JSON.parse(localStorage.getItem('bidglass.watchlist') || '[]');
-        setWatching(watched.includes(auction.id));
+        setWatching(Array.isArray(watched) && watched.includes(auction.id));
+      } catch {
+        setWatching(false);
       }
-    } catch {
-      if (!user || user.role !== 'USER') setWatching(false);
     }
   }, [auction?.id, user]);
 
@@ -154,7 +154,7 @@ export default function AuctionDetail() {
       } else if (err instanceof TypeError || friendly === 'Failed to fetch') {
         friendly = 'Unable to reach the server. Please check your connection and try again.';
       }
-      setBidError(friendly);
+      setBidError(formatRupeesInText(friendly));
       triggerPulse('coral');
     } finally {
       setSubmitting(false);
@@ -275,7 +275,7 @@ export default function AuctionDetail() {
             {auction.status === 'ENDED' && (
               <p className="auction-result">
                 {auction.winnerName
-                  ? `Sold for ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(auction.currentPrice))} to ${auction.winnerName.split(' ')[0]} ${auction.winnerName.split(' ').pop()?.charAt(0)}.`
+                  ? `Sold for ${formatMoney(auction.currentPrice)} to ${auction.winnerName.split(' ')[0]} ${auction.winnerName.split(' ').pop()?.charAt(0)}.`
                   : 'Unsold · no bids were placed.'}
               </p>
             )}
