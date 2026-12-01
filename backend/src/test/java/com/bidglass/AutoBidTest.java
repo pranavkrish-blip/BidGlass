@@ -6,6 +6,8 @@ import com.bidglass.domain.User;
 import com.bidglass.domain.enums.AuctionStatus;
 import com.bidglass.domain.enums.Role;
 import com.bidglass.repository.AuctionRepository;
+import com.bidglass.repository.AutoBidRepository;
+import com.bidglass.repository.BidRepository;
 import com.bidglass.repository.NotificationRepository;
 import com.bidglass.repository.UserRepository;
 import com.bidglass.service.BidService;
@@ -22,7 +24,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "BIDGLASS_MAX_BID_AMOUNT=1000000.00")
 @ActiveProfiles("test")
 class AutoBidTest {
 
@@ -34,6 +36,12 @@ class AutoBidTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private BidRepository bidRepository;
+
+    @Autowired
+    private AutoBidRepository autoBidRepository;
 
     @Autowired
     private NotificationRepository notificationRepository;
@@ -51,6 +59,25 @@ class AutoBidTest {
         a.setStatus(AuctionStatus.LIVE);
         a.setCreatedById(admin.getId());
         return (EnglishAuction) auctionRepository.save(a);
+    }
+
+    @Test
+    void manualBidAndAutoBidCeilingRespectConfiguredMaximum() {
+        User admin = userRepository.save(new User("Admin", "ab-limit-adm-" + System.nanoTime() + "@test.local", "hash", Role.ADMIN));
+        User bidder = userRepository.save(new User("Limit Bidder", "ab-limit-user-" + System.nanoTime() + "@test.local", "hash", Role.USER));
+        EnglishAuction auction = createLiveEnglishAuction(admin);
+
+        assertThrows(com.bidglass.exception.InvalidBidException.class,
+                () -> bidService.placeBid(auction.getId(), bidder, new BigDecimal("1000000.01")));
+        assertEquals(0, bidRepository.countByAuctionId(auction.getId()));
+        assertThrows(com.bidglass.exception.InvalidBidException.class,
+                () -> bidService.configureAutoBid(auction.getId(), bidder, new BigDecimal("1000000.01")));
+        assertTrue(autoBidRepository.findByAuctionIdAndUserId(auction.getId(), bidder.getId()).isEmpty());
+
+        bidService.placeBid(auction.getId(), bidder, new BigDecimal("1000000.00"));
+        bidService.configureAutoBid(auction.getId(), bidder, new BigDecimal("1000000.00"));
+        assertEquals(0, new BigDecimal("1000000.00").compareTo(
+                ((EnglishAuction) auctionRepository.findById(auction.getId()).orElseThrow()).getCurrentPrice()));
     }
 
     @Test

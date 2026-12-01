@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api/client';
+import { api, formatRupeesInText } from '../api/client';
 import { useSSE } from '../hooks/useSSE';
 
 function relativeTime(value) {
@@ -26,6 +26,10 @@ export default function ActivityTicker() {
       if (!event) return;
       setEvents((current) => [event, ...current.filter((item) => item.createdAt !== event.createdAt)].slice(0, 8));
     },
+    HIDE_AUCTION: (event) => {
+      if (event?.auctionId == null) return;
+      setEvents((current) => current.filter((item) => item.auctionId !== event.auctionId));
+    },
   });
 
   const latest = events[0];
@@ -35,7 +39,7 @@ export default function ActivityTicker() {
       {sseStatus === 'reconnecting' && <span className="sse-reconnecting-chip">Reconnecting…</span>}
       {latest ? (
         <>
-          <span key={latest.createdAt} className="activity-ticker__message">{latest.message}</span>
+          <span key={latest.createdAt} className="activity-ticker__message">{formatRupeesInText(latest.message)}</span>
           <span className="activity-ticker__time">{relativeTime(latest.createdAt)}</span>
           {latest.auctionId && <Link to={`/auctions/${latest.auctionId}`}>View auction</Link>}
         </>

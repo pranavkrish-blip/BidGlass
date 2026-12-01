@@ -7,6 +7,7 @@ import Skeleton from '../components/Skeleton';
 import EmptyState from '../components/EmptyState';
 import ActivityTicker from '../components/ActivityTicker';
 import AuctionSearch from '../components/AuctionSearch';
+import { readRecentlyViewedIds, removeRecentlyViewedIds } from '../utils/recentlyViewed';
 
 const CATEGORIES = ['All', 'Electronics', 'Gadgets', 'Collectibles', 'Art', 'Books', 'Fashion', 'Home'];
 const STATUS_TABS = [
@@ -44,6 +45,7 @@ export default function Home() {
     const extra = catalogCategories.filter((item) => !standard.some((known) => known.toLowerCase() === item.toLowerCase()));
     return ['All', ...standard, ...extra.sort((a, b) => a.localeCompare(b))];
   }, [catalogCategories]);
+  const hasSearchOrCategory = Boolean(query.trim()) || category !== 'All';
   const hasActiveFilters = status !== 'LIVE' || category !== 'All' || Boolean(query.trim()) || sort !== 'ending';
 
   useEffect(() => {
@@ -97,10 +99,25 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    let ids = [];
-    try { ids = JSON.parse(localStorage.getItem('bidglass.recentlyViewed') || '[]').slice(0, 6); } catch { ids = []; }
-    Promise.all(ids.map((id) => api.get(`/api/auctions/${id}`).catch(() => null)))
-      .then((items) => { if (active) setRecentAuctions(items.filter(Boolean)); });
+    const ids = readRecentlyViewedIds(6);
+    if (ids.length === 0) {
+      setRecentAuctions([]);
+      return () => { active = false; };
+    }
+    const missingIds = [];
+    Promise.all(
+      ids.map((id) =>
+        api.get(`/api/auctions/${id}`).catch((err) => {
+          if (err?.status === 404) missingIds.push(id);
+          return null;
+        })
+      )
+    ).then((items) => {
+      if (missingIds.length > 0) {
+        removeRecentlyViewedIds(missingIds);
+      }
+      if (active) setRecentAuctions(items.filter(Boolean));
+    });
     return () => { active = false; };
   }, []);
 
@@ -215,13 +232,36 @@ export default function Home() {
         <EmptyState
           title="No auctions match right now."
           description={
-            status === 'LIVE'
+            hasSearchOrCategory
+              ? 'No auctions match your search or category filter.'
+              : status === 'LIVE'
               ? 'No live auctions right now. Check back soon.'
-              : 'Try switching status tabs or clearing your filters.'
+              : 'No auctions found in this status tab right now.'
           }
-          actionLabel={user?.role === 'ADMIN' ? 'Add the first item' : undefined}
-          actionTo={user?.role === 'ADMIN' ? '/admin/auctions/new' : undefined}
-          onAction={user?.role !== 'ADMIN' && (query || category !== 'All') ? () => { setQuery(''); setCategory('All'); } : undefined}
+          actionLabel={
+            hasSearchOrCategory
+              ? 'Clear filters'
+              : status !== 'LIVE' && user?.role !== 'ADMIN'
+              ? 'Show live auctions'
+              : user?.role === 'ADMIN'
+              ? 'Add the first item'
+              : undefined
+          }
+          actionTo={!hasSearchOrCategory && user?.role === 'ADMIN' ? '/admin/auctions/new' : undefined}
+          onAction={
+            hasSearchOrCategory
+              ? () => {
+                  setQuery('');
+                  setCategory('All');
+                  setPage(0);
+                }
+              : status !== 'LIVE' && user?.role !== 'ADMIN'
+              ? () => {
+                  setStatus('LIVE');
+                  setPage(0);
+                }
+              : undefined
+          }
         />
       ) : (
         <>

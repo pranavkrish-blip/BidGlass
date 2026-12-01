@@ -50,7 +50,9 @@ export default function AuctionSearch({
   return (
     <div className="toolbar__search search-suggestions">
       <input
-        type="search"
+        type="text"
+        inputMode="search"
+        role="searchbox"
         className="form-field__input"
         placeholder="Search auctions…"
         aria-label="Search auctions"

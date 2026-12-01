@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { api, formatMoney, CURRENCY } from '../api/client';
+import { api, formatMoney, formatRupeesInText, CURRENCY } from '../api/client';
 import { useToast } from '../hooks/useToast';
 import StatusBadge from './StatusBadge';
 import Countdown from './Countdown';
@@ -85,7 +85,7 @@ export default function BidPanel({
       setAutoBidOpen(false);
       await onAutoBidUpdated?.();
     } catch (err) {
-      setAutoBidError(err.message || 'Could not save auto-bid.');
+      setAutoBidError(formatRupeesInText(err.message || 'Could not save auto-bid.'));
     } finally {
       setAutoBidBusy(false);
     }

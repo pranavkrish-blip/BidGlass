@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../api/client';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api, formatRupeesInText } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useSSE } from '../hooks/useSSE';
 import { useToast } from '../hooks/useToast';
+import { useNotifications } from '../notifications/NotificationContext';
+import { openAuctionFromNotification } from '../notifications/openAuctionFromNotification';
 
 const TYPE_META = {
   OUTBID: { label: 'Outbid', icon: '⚡' },
@@ -38,27 +40,42 @@ function playChime() {
 export default function NotificationBell() {
   const { user } = useAuth();
   const { addToast } = useToast();
+  const shared = useNotifications();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [badgePop, setBadgePop] = useState(false);
-  const [soundOn, setSoundOn] = useState(() => {
+
+  // Local fallback state only when rendered standalone outside NotificationProvider (e.g., isolated tests).
+  const [localItems, setLocalItems] = useState([]);
+  const [localUnreadCount, setLocalUnreadCount] = useState(0);
+  const [localBadgePop, setLocalBadgePop] = useState(false);
+  const [localSoundOn, setLocalSoundOn] = useState(() => {
     try { return localStorage.getItem('bidglass.sound') === '1'; } catch { return false; }
   });
+
   const bellRef = useRef(null);
   const prevCountRef = useRef(0);
 
+  const items = shared ? shared.items : localItems;
+  const unreadCount = shared ? shared.unreadCount : localUnreadCount;
+  const badgePop = shared ? shared.badgePop : localBadgePop;
+  const soundOn = shared ? shared.soundOn : localSoundOn;
+
   useEffect(() => {
-    if (unreadCount > prevCountRef.current) {
-      setBadgePop(true);
-      const timer = setTimeout(() => setBadgePop(false), 500);
-      prevCountRef.current = unreadCount;
+    setOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (shared) return undefined;
+    if (localUnreadCount > prevCountRef.current) {
+      setLocalBadgePop(true);
+      const timer = setTimeout(() => setLocalBadgePop(false), 500);
+      prevCountRef.current = localUnreadCount;
       return () => clearTimeout(timer);
     }
-    prevCountRef.current = unreadCount;
+    prevCountRef.current = localUnreadCount;
     return undefined;
-  }, [unreadCount]);
+  }, [shared, localUnreadCount]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -76,46 +93,49 @@ export default function NotificationBell() {
     };
   }, [open]);
 
-  const loadNotifications = async () => {
-    if (!user || user.role !== 'USER') return;
-    try {
-      const data = await api.get('/api/me/notifications?page=0&size=12');
-      setItems(data.content || []);
-      setUnreadCount(data.unreadCount || 0);
-    } catch {
-      // ignore on transient failure
-    }
-  };
-
   useEffect(() => {
-    loadNotifications();
-  }, [user?.id]);
+    if (shared || !user || user.role !== 'USER') return;
+    api.get('/api/me/notifications?page=0&size=12')
+      .then((data) => {
+        setLocalItems(data?.content || []);
+        setLocalUnreadCount(Number(data?.unreadCount || 0));
+      })
+      .catch(() => {});
+  }, [shared, user?.id, user?.role]);
 
   useSSE(
     '/api/me/notifications/stream',
     {
       NOTIFICATION: (notif) => {
         if (!notif) return;
-        setItems((prev) => [notif, ...prev].slice(0, 12));
-        setUnreadCount((c) => c + 1);
-        if (soundOn) playChime();
-        addToast(notif.message, notif.type === 'OUTBID' ? 'error' : 'info');
+        setLocalItems((prev) => [notif, ...prev.filter((n) => n.id !== notif.id)].slice(0, 12));
+        setLocalUnreadCount((c) => c + 1);
+        if (localSoundOn) playChime();
+        addToast(formatRupeesInText(notif.message), notif.type === 'OUTBID' ? 'error' : 'info');
       },
     },
-    Boolean(user && user.role === 'USER')
+    Boolean(!shared && user && user.role === 'USER')
   );
 
   const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
+    if (shared) {
+      shared.toggleSound();
+      return;
+    }
+    const next = !localSoundOn;
+    setLocalSoundOn(next);
     try { localStorage.setItem('bidglass.sound', next ? '1' : '0'); } catch { /* ignore */ }
   };
 
-  const handleMarkRead = async (id) => {
+  const handleMarkRead = async (item) => {
     try {
-      await api.post(`/api/me/notifications/${id}/read`);
-      setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-      setUnreadCount((c) => Math.max(0, c - 1));
+      if (shared) {
+        await shared.markRead(item.id, Boolean(item.read));
+      } else {
+        await api.post(`/api/me/notifications/${item.id}/read`);
+        setLocalItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, read: true } : n)));
+        if (!item.read) setLocalUnreadCount((c) => Math.max(0, c - 1));
+      }
     } catch {
       // ignore
     }
@@ -123,9 +143,13 @@ export default function NotificationBell() {
 
   const handleMarkAllRead = async () => {
     try {
-      await api.post('/api/me/notifications/read-all');
-      setItems((prev) => prev.map((n) => ({ ...n, read: true })));
-      setUnreadCount(0);
+      if (shared) {
+        await shared.markAllRead();
+      } else {
+        await api.post('/api/me/notifications/read-all');
+        setLocalItems((prev) => prev.map((n) => ({ ...n, read: true })));
+        setLocalUnreadCount(0);
+      }
     } catch {
       // ignore
     }
@@ -205,15 +229,15 @@ export default function NotificationBell() {
                       className="bell__item"
                       style={{ width: '100%', textAlign: 'left', border: 0, background: 'transparent', cursor: 'pointer' }}
                       onClick={() => {
-                        if (!n.read) handleMarkRead(n.id);
+                        if (!n.read) handleMarkRead(n);
                         setOpen(false);
-                        if (n.auctionId) navigate(`/auctions/${n.auctionId}`);
+                        if (n.auctionId) void openAuctionFromNotification(n.auctionId, navigate, addToast);
                       }}
                     >
                       {!n.read && <span className="bell__dot" />}
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 'var(--text-sm)', color: n.read ? 'var(--text-dim)' : 'var(--text)' }}>
-                          {n.message}
+                          {formatRupeesInText(n.message)}
                         </div>
                         <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 2 }}>
                           {new Date(n.createdAt).toLocaleTimeString()}
@@ -226,8 +250,8 @@ export default function NotificationBell() {
             })
           )}
 
-          <div style={{ borderTop: '1px solid var(--hairline)', marginTop: 6, paddingTop: 8, textAlign: 'center' }}>
-            <Link to="/notifications" onClick={() => setOpen(false)} style={{ fontSize: 'var(--text-xs)' }}>
+          <div className="bell__footer">
+            <Link to="/notifications" onClick={() => setOpen(false)}>
               View all notifications
             </Link>
           </div>

@@ -1,0 +1,1 @@
+ALTER TABLE auctions ADD COLUMN hidden_from_public BOOLEAN NOT NULL DEFAULT FALSE;

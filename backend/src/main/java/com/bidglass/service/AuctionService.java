@@ -70,6 +70,10 @@ public class AuctionService {
     }
 
     public Page<AuctionSummaryResponse> listAuctions(String q, String category, String statusFilter, String sortKey, int page, int size) {
+        return listAuctions(q, category, statusFilter, sortKey, page, size, false);
+    }
+
+    public Page<AuctionSummaryResponse> listAuctions(String q, String category, String statusFilter, String sortKey, int page, int size, boolean includeHidden) {
         String cleanQ = (q == null || q.isBlank()) ? null : q.trim();
         String cleanCat = (category == null || category.isBlank() || "All".equalsIgnoreCase(category)) ? null : category.trim();
 
@@ -105,7 +109,7 @@ public class AuctionService {
         }
 
         if ("bids".equalsIgnoreCase(sortKey)) {
-            List<Auction> all = auctionRepository.findAll(AuctionSpecifications.search(cleanQ, cleanCat, status), Pageable.unpaged()).getContent();
+            List<Auction> all = auctionRepository.findAll(AuctionSpecifications.search(cleanQ, cleanCat, status, includeHidden), Pageable.unpaged()).getContent();
             List<AuctionSummaryResponse> mapped = new ArrayList<>(all.stream().map(this::toSummary).toList());
             mapped.sort(summaryComparator("bids"));
             int start = Math.min(mapped.size(), Math.max(0, page) * pageable.getPageSize());
@@ -113,8 +117,22 @@ public class AuctionService {
             return new org.springframework.data.domain.PageImpl<>(mapped.subList(start, end), pageable, mapped.size());
         }
 
-        return auctionRepository.findAll(AuctionSpecifications.search(cleanQ, cleanCat, status), pageable)
+        return auctionRepository.findAll(AuctionSpecifications.search(cleanQ, cleanCat, status, includeHidden), pageable)
                 .map(this::toSummary);
+    }
+
+    public void ensureVisibleToUser(Long auctionId, User currentUser) {
+        requireVisibleToUser(auctionId, currentUser);
+    }
+
+    private Auction requireVisibleToUser(Long auctionId, User currentUser) {
+        Auction auction = auctionRepository.findById(auctionId)
+                .orElseThrow(() -> new AuctionNotFoundException("Auction not found."));
+        if (auction.isHiddenFromPublic()
+                && (currentUser == null || currentUser.getRole() != com.bidglass.domain.enums.Role.ADMIN)) {
+            throw new AuctionNotFoundException("Auction not found.");
+        }
+        return auction;
     }
 
     public AuctionSummaryResponse toSummary(Auction a) {
@@ -145,8 +163,7 @@ public class AuctionService {
     }
 
     public AuctionDetailResponse getAuctionDetail(Long auctionId, User currentUser) {
-        Auction auction = auctionRepository.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Auction not found."));
+        Auction auction = requireVisibleToUser(auctionId, currentUser);
 
         List<Bid> bids = bidRepository.findByAuctionIdOrderByAmountDesc(auctionId);
         AuctionType type = (auction instanceof EnglishAuction) ? AuctionType.ENGLISH : AuctionType.SEALED_BID;
@@ -245,8 +262,11 @@ public class AuctionService {
     }
 
     public BidListResponse getBidsForAuction(Long auctionId) {
-        Auction auction = auctionRepository.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Auction not found."));
+        return getBidsForAuction(auctionId, null);
+    }
+
+    public BidListResponse getBidsForAuction(Long auctionId, User currentUser) {
+        Auction auction = requireVisibleToUser(auctionId, currentUser);
 
         List<Bid> bids = bidRepository.findByAuctionIdOrderByAmountDesc(auctionId);
         boolean visible = auction.isBidVisible() || auction.hasEnded();
@@ -288,8 +308,11 @@ public class AuctionService {
     }
 
     public List<AuctionSummaryResponse> getRelatedAuctions(Long auctionId) {
-        Auction auction = auctionRepository.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Auction not found."));
+        return getRelatedAuctions(auctionId, null);
+    }
+
+    public List<AuctionSummaryResponse> getRelatedAuctions(Long auctionId, User currentUser) {
+        Auction auction = requireVisibleToUser(auctionId, currentUser);
         return auctionRepository.findAll(AuctionSpecifications.search(null, auction.getCategory(), AuctionStatus.LIVE), PageRequest.of(0, 8, Sort.by("endTime").ascending()))
                 .getContent()
                 .stream()

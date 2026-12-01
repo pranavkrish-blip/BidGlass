@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../hooks/useToast';
 import NotificationBell from './NotificationBell';
@@ -8,8 +8,13 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -141,7 +146,7 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="navbar__auth">
               <Link to="/login" className="btn btn--secondary btn--sm">
                 Log in
               </Link>
@@ -162,23 +167,33 @@ export default function Navbar() {
           Auctions
         </NavLink>
         <NavLink
-          to="/my-bids"
+          to="/watchlist"
           className={({ isActive }) => `mobile-bar__item${isActive ? ' mobile-bar__item--active' : ''}`}
         >
-          My bids
+          Watchlist
         </NavLink>
         <NavLink
-          to="/notifications"
+          to="/leaderboard"
           className={({ isActive }) => `mobile-bar__item${isActive ? ' mobile-bar__item--active' : ''}`}
         >
-          Alerts
+          Leaderboard
         </NavLink>
-        <NavLink
-          to={user ? (user.role === 'ADMIN' ? '/admin' : '/my-bids') : '/login'}
-          className={({ isActive }) => `mobile-bar__item${isActive ? ' mobile-bar__item--active' : ''}`}
-        >
-          {user ? (user.role === 'ADMIN' ? 'Admin' : 'Account') : 'Log in'}
-        </NavLink>
+        {user?.role === 'USER' && (
+          <NavLink
+            to="/my-bids"
+            className={({ isActive }) => `mobile-bar__item${isActive ? ' mobile-bar__item--active' : ''}`}
+          >
+            My bids
+          </NavLink>
+        )}
+        {user?.role === 'ADMIN' && (
+          <NavLink
+            to="/admin"
+            className={({ isActive }) => `mobile-bar__item${isActive ? ' mobile-bar__item--active' : ''}`}
+          >
+            Admin
+          </NavLink>
+        )}
       </nav>
     </>
   );

@@ -439,6 +439,19 @@ a:hover {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.navbar__auth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.navbar .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .mobile-bar {
@@ -848,6 +861,23 @@ textarea.form-field__input {
   overflow-y: auto;
   padding: var(--space-3);
   z-index: 60;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  color: var(--text);
+}
+
+.bell__footer {
+  border-top: 1px solid var(--hairline);
+  margin-top: 6px;
+  padding-top: 8px;
+  text-align: center;
+  font-size: var(--text-xs);
+}
+
+.bell__footer a {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .bell__item {
@@ -990,8 +1020,23 @@ textarea.form-field__input {
     grid-template-columns: 1fr;
   }
 
+  .navbar {
+    padding: 8px 12px;
+    gap: var(--space-2);
+  }
+
+  .navbar .btn--sm {
+    padding: 6px 12px;
+  }
+
   .navbar__links {
     display: none;
+  }
+
+  .tab {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: var(--text-xs);
   }
 
   .mobile-bar {
@@ -1001,7 +1046,8 @@ textarea.form-field__input {
     right: var(--space-3);
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     padding: 6px;
     border-radius: var(--radius-pill);
   }
@@ -1012,7 +1058,9 @@ textarea.form-field__input {
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    font-size: var(--text-xs);
+    padding: 0 4px;
+    font-size: 11px;
+    white-space: nowrap;
     color: var(--text-dim);
     border-radius: var(--radius-pill);
   }

@@ -4,12 +4,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -76,10 +81,38 @@ public class GlobalExceptionHandler {
         return errorResponse(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "File size exceeds the 2 MB limit.");
     }
 
+    @ExceptionHandler(AsyncRequestTimeoutException.class)
+    public ResponseEntity<Map<String, Object>> handleAsyncTimeout(
+            AsyncRequestTimeoutException ex, HttpServletRequest request, HttpServletResponse response) {
+        return sseOrInternalError(request, response);
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex) {
+    public ResponseEntity<Map<String, Object>> handleGeneral(
+            Exception ex, HttpServletRequest request, HttpServletResponse response) {
+        return sseOrInternalError(request, response);
+    }
+
+    private ResponseEntity<Map<String, Object>> sseOrInternalError(
+            HttpServletRequest request, HttpServletResponse response) {
+        if (isSseResponse(request, response)) {
+            // A stream may already be committed as text/event-stream; never serialize JSON into it.
+            if (!response.isCommitted()) {
+                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+            }
+            return null;
+        }
         // Don't expose internal details to clients
         return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL", "Something went wrong. Please try again.");
+    }
+
+    private boolean isSseResponse(HttpServletRequest request, HttpServletResponse response) {
+        String contentType = response != null ? response.getContentType() : null;
+        String accept = request != null ? request.getHeader("Accept") : null;
+        String path = request != null ? request.getRequestURI() : null;
+        return (contentType != null && contentType.toLowerCase(Locale.ROOT).startsWith("text/event-stream"))
+                || (accept != null && accept.toLowerCase(Locale.ROOT).contains("text/event-stream"))
+                || (path != null && path.endsWith("/stream"));
     }
 
     private ResponseEntity<Map<String, Object>> errorResponse(HttpStatus status, String code, String message) {

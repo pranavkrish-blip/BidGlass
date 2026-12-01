@@ -15,7 +15,7 @@ export default function ManageAuctions() {
   const load = async () => {
     setLoading(true);
     try {
-      const page = await api.get('/api/auctions?status=ALL&page=0&size=100');
+      const page = await api.get('/api/auctions?status=ALL&includeHidden=true&page=0&size=100');
       setAuctions(page.content || []);
     } finally {
       setLoading(false);
@@ -25,6 +25,17 @@ export default function ManageAuctions() {
   useEffect(() => {
     load();
   }, []);
+
+  const handleVisibility = async (auction) => {
+    try {
+      const hiddenFromPublic = !auction.hiddenFromPublic;
+      await api.post(`/api/admin/auctions/${auction.id}/visibility`, { hiddenFromPublic });
+      addToast(hiddenFromPublic ? 'Ended auction hidden from public listings.' : 'Ended auction shown in public listings.', 'success');
+      await load();
+    } catch (err) {
+      addToast(err.message || 'Visibility update failed.', 'error');
+    }
+  };
 
   const handleConfirm = async () => {
     if (!confirmState) return;
@@ -51,7 +62,7 @@ export default function ManageAuctions() {
       <div className="page-header">
         <div>
           <h1 className="page-header__title">Manage auctions</h1>
-          <p className="page-header__sub">Edit listings, close auctions early, or delete items with zero bids.</p>
+          <p className="page-header__sub">Edit listings, hide ended auctions from public browsing, or delete items with zero bids.</p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <a href={`${API_BASE}/api/admin/auctions/export`} className="btn btn--secondary" download>
@@ -87,6 +98,7 @@ export default function ManageAuctions() {
                         {a.title}
                       </Link>
                       <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)' }}>{a.category}</div>
+                      {a.hiddenFromPublic && <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-dim)' }}>Hidden from website</div>}
                     </td>
                     <td>{a.type === 'SEALED_BID' ? 'Sealed' : 'English'}</td>
                     <td>
@@ -106,6 +118,15 @@ export default function ManageAuctions() {
                             onClick={() => setConfirmState({ action: 'close', auction: a })}
                           >
                             Close auction
+                          </button>
+                        )}
+                        {a.status === 'ENDED' && (
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--sm"
+                            onClick={() => handleVisibility(a)}
+                          >
+                            {a.hiddenFromPublic ? 'Show on website' : 'Hide from website'}
                           </button>
                         )}
                         {a.bidCount === 0 && (

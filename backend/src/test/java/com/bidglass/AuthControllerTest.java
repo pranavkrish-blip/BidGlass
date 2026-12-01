@@ -108,6 +108,25 @@ class AuthControllerTest {
     }
 
     @Test
+    void repeatedRegistrationAttemptsForOneEmailAreRateLimited() throws Exception {
+        String email = "registration.limit." + System.nanoTime() + "@test.local";
+        String body = objectMapper.writeValueAsString(Map.of(
+                "name", "Registration Test",
+                "email", email,
+                "password", "StrongPass123"
+        ));
+
+        mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        for (int i = 0; i < 9; i++) {
+            mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body));
+        }
+        mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
     void googleLoginCreatesVerifiedUserWithoutAdminPrivileges() throws Exception {
         mockMvc.perform(post("/api/auth/google")
                         .contentType(MediaType.APPLICATION_JSON)

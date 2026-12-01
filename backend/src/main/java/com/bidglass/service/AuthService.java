@@ -55,6 +55,9 @@ public class AuthService {
     @Transactional
     public User register(RegisterRequest req) {
         String email = req.email().trim().toLowerCase();
+        String registrationKey = "register:" + email;
+        checkRateLimit(registrationKey, "Too many registration attempts. Please wait a few minutes and try again.");
+        recordAttempt(registrationKey);
         if (userRepository.existsByEmail(email)) {
             throw new AuctionException("VALIDATION_ERROR", "An account with this email already exists.");
         }
@@ -72,16 +75,16 @@ public class AuthService {
 
     public User login(LoginRequest req) {
         String email = req.email().trim().toLowerCase();
-        checkRateLimit(email);
+        checkRateLimit(email, "Too many failed login attempts. Please wait a few minutes and try again.");
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> {
-                    recordFailedAttempt(email);
+                    recordAttempt(email);
                     return new AuctionException("UNAUTHENTICATED", "Incorrect email or password.");
                 });
 
         if (user.getPasswordHash() == null || !passwordEncoder.matches(req.password(), user.getPasswordHash())) {
-            recordFailedAttempt(email);
+            recordAttempt(email);
             log.warn(AuditLogFormatter.formatAuthEvent("LOGIN", email, "FAILED"));
             throw new AuctionException("UNAUTHENTICATED", "Incorrect email or password.");
         }
@@ -199,7 +202,7 @@ public class AuthService {
         return appProperties.getAdmin().getEmailList().contains(email.toLowerCase());
     }
 
-    private void checkRateLimit(String key) {
+    private void checkRateLimit(String key, String limitMessage) {
         AttemptWindow window = loginAttempts.get(key);
         if (window == null) return;
         if (Instant.now().isAfter(window.windowStart().plusSeconds(LOCK_WINDOW_SECONDS))) {
@@ -207,11 +210,11 @@ public class AuthService {
             return;
         }
         if (window.count() >= MAX_LOGIN_ATTEMPTS) {
-            throw new AuctionException("FORBIDDEN", "Too many failed login attempts. Please wait a few minutes and try again.");
+            throw new AuctionException("FORBIDDEN", limitMessage);
         }
     }
 
-    private void recordFailedAttempt(String key) {
+    private void recordAttempt(String key) {
         Instant now = Instant.now();
         loginAttempts.compute(key, (k, existing) -> {
             if (existing == null || now.isAfter(existing.windowStart().plusSeconds(LOCK_WINDOW_SECONDS))) {

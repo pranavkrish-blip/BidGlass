@@ -43,7 +43,7 @@ export default function Leaderboard() {
                 <div className="stat-card__label">#{index + 1} · {entry.auctionsWon} {entry.auctionsWon === 1 ? 'win' : 'wins'}</div>
                 <div className="stat-card__value" style={{ fontSize: 'var(--text-lg)' }}>{entry.name}</div>
                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-dim)', marginTop: 4 }} className="tabular-nums">
-                  {formatMoney(entry.totalSpent)} spent · {entry.totalBids} bids
+                  {formatMoney(entry.totalSpent)} spent · {entry.totalBids} {entry.totalBids === 1 ? 'bid' : 'bids'}
                 </div>
               </div>
             ))}
