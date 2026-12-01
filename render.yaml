@@ -3,6 +3,7 @@
 services:
   - type: web
     name: bidglass-api
+    branch: main
     runtime: docker
     plan: free
     region: singapore
